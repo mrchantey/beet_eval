@@ -46,11 +46,11 @@ pub async fn EvalProject(
 			.await?;
 	let projection =
 		Projection::new(&workspace, &mut documents, &reference, rubric);
-	let path = RelPath::new(format!(
+	let path = FwdPath::new(format!(
 		"projections/{}-{}.md",
 		reference.suite(),
 		reference.rubric()
-	));
+	))?;
 	let report = || rsx! { <ProjectionReport projection=projection.clone()/> };
 	workspace
 		.results()
@@ -74,7 +74,7 @@ pub struct Projection {
 	/// The day it was projected.
 	pub date: Date,
 	/// The documents directory its quotes come from.
-	pub docs: RelPath,
+	pub docs: FwdPath,
 	/// Every heading citing an eval or carrying a structural line, in order.
 	pub headings: Vec<ProjectedHeading>,
 }

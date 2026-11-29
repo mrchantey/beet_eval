@@ -47,10 +47,10 @@
 //!   missing or failing its shape checks is written before anything is
 //!   graded or built.
 //! - **A sitting stops the loop**: a coach's sitting is a conversation with
-//!   a person, held by `RunThread` in an entry with a surface
-//!   ([`HoldClaim`](crate::prelude::HoldClaim)), never a unit of work, so when `next` names one the
-//!   loop records the decision and stops, saying which claim to sit down
-//!   with.
+//!   a person, a held thread entered by its url, `coach/<claim id>`
+//!   ([`HoldClaim`](crate::prelude::HoldClaim)), never a unit of work, so
+//!   when `next` names one the loop records the decision and stops, naming
+//!   the url to open.
 //! - **Continuation by target**: a role's seed is its procedure,
 //!   [`RoleSeed`], the initial posts of a fresh thread, and each request
 //!   posts the unit it asks, its route's `message` filled from the path

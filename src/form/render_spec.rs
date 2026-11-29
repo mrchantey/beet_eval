@@ -8,7 +8,7 @@ pub struct RenderSpec {
 	pub rubric: SmolStr,
 	/// The reader's own blank form inside the suite, a Word file or a
 	/// workbook, never written to.
-	pub form: RelPath,
+	pub form: FwdPath,
 	/// The built form's file name under `dist/<suite>/`, ie
 	/// `01-business-plan.docx`.
 	pub output: SmolStr,

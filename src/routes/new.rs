@@ -100,7 +100,7 @@ pub async fn EvalNew(
 				sections=sections
 			/>
 		});
-		let path = RelPath::new(format!("{}.md", spec.name));
+		let path = FwdPath::new(format!("{}.md", spec.name))?;
 		docs.insert(
 			&path,
 			markdown_of(&cx.caller, scaffold, Some(MediaType::Toml)).await?,
@@ -188,14 +188,14 @@ mod test {
 			.xpect_contains("not empty");
 		for path in fixture
 			.store
-			.with_subdir(RelPath::new("docs"))
+			.with_subdir(fwd_path!("docs"))
 			.list()
 			.await
 			.unwrap()
 		{
 			fixture
 				.store
-				.remove(&RelPath::new("docs").join(path.as_str()))
+				.remove(&fwd_path!("docs").join(&path))
 				.await
 				.unwrap();
 		}

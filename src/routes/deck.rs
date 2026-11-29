@@ -12,7 +12,7 @@ use beet::prelude::*;
 pub async fn EvalDeck(
 	/// The deck's path in the store, the path after `deck`.
 	#[param]
-	file: RelPath,
+	file: FwdPath,
 	cx: ActionContext<Request>,
 ) -> Result<DataPage<DeckTriage>> {
 	let deck = cx
@@ -54,7 +54,7 @@ mod test {
 		fixture
 			.store
 			.insert(
-				&RelPath::new("suites/acme/assets/week-1.pptx"),
+				&fwd_path!("suites/acme/assets/week-1.pptx"),
 				deck.bytes().to_vec(),
 			)
 			.await

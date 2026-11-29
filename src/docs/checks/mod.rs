@@ -134,13 +134,13 @@ mod test {
 		let markdown = checks(&mut fixture).await;
 		fixture
 			.store
-			.remove(&RelPath::new("docs/brand.md"))
+			.remove(&fwd_path!("docs/brand.md"))
 			.await
 			.unwrap();
 		fixture
 			.store
 			.insert(
-				&RelPath::new("docs/brand.docx"),
+				&fwd_path!("docs/brand.docx"),
 				WordFixture::new(
 					"<w:p><w:pPr><w:pStyle w:val=\"Title\"/></w:pPr><w:r><w:t>Brand</w:t></w:r></w:p>\
 					 <w:p><w:r><w:t>The name is Acme Stalls, and the tagline promises a stall that arrives ready to trade.</w:t></w:r></w:p>\

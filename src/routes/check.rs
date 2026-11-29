@@ -185,7 +185,7 @@ mod test {
 	/// The fixture document suite's evals.
 	fn evals(fixture: &Fixture) -> RowTable<Eval> {
 		RowTable::<Eval>::new(
-			fixture.store.with_subdir(RelPath::new("suites/acme_biz")),
+			fixture.store.with_subdir(fwd_path!("suites/acme_biz")),
 		)
 	}
 

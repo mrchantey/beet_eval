@@ -106,7 +106,7 @@ impl CheckedSheet {
 		workspace.require_clean()?;
 		let (suite, spec) = FormSource::of(workspace, reference)?;
 		let dist = workspace.dist();
-		let path = FormBuild::answers_path(reference);
+		let path = FormBuild::answers_path(reference)?;
 		let shown = format!("{}/{path}", workspace.manifest.dist);
 		if !dist.exists(&path).await? {
 			return Err(refusal(format!(

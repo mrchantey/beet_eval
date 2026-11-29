@@ -6,7 +6,7 @@ use beet::prelude::*;
 /// Reads the typed document at `path`.
 pub async fn read<T: DeserializeOwned>(
 	store: &BlobStore,
-	path: &RelPath,
+	path: &FwdPath,
 ) -> Result<T> {
 	let bytes = store
 		.get(path)
@@ -20,7 +20,7 @@ pub async fn read<T: DeserializeOwned>(
 /// Writes `value` at `path` in the stored form.
 pub async fn write<T: Serialize>(
 	store: &BlobStore,
-	path: &RelPath,
+	path: &FwdPath,
 	value: &T,
 ) -> Result {
 	store.insert(path, to_string(value)?).await

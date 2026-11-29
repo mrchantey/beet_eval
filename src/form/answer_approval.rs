@@ -45,7 +45,7 @@ impl AnswerState {
 		workspace: &LoadedWorkspace,
 		rubric: &RubricRef,
 	) -> Result<Self> {
-		let path = FormBuild::answers_path(rubric);
+		let path = FormBuild::answers_path(rubric)?;
 		let dist = workspace.dist();
 		if !dist.exists(&path).await? {
 			return Self::Unwritten.xok();
@@ -102,7 +102,7 @@ impl FormStage {
 	) -> Result<Self> {
 		if workspace
 			.dist()
-			.exists(&FormBuild::cells_path(rubric))
+			.exists(&FormBuild::cells_path(rubric)?)
 			.await?
 		{
 			return Self::Built.xok();

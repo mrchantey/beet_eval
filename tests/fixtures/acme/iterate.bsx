@@ -15,8 +15,8 @@ the pricing ask in `docs/product.md`, the grader grades the product (and is
 refused once, on a write its tools do not hold, and once on a quote the page
 does not hold), and the builder fills the course's business plan into `dist/`.
 Once the register holds a fatal claim at evidence 0 or 1, `next` names a
-coach's sitting, which is a person's, so the loop stops there and says which
-claim to sit down with in `coach.bsx`.
+coach's sitting, which is a person's, so the loop stops there and names the
+url to open in `coach.bsx`, `coach/<claim id>`.
 A live workspace's entry is this one with `{ModelStreamer{provider:OpenAi}}`
 for each mock and `{UserInput}` for the owner, under a server with a surface
 to type into.

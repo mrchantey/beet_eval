@@ -22,14 +22,14 @@ use beet::prelude::*;
 pub struct Workspace {
 	/// The documents under evaluation, laid out by the document suite's
 	/// outline.
-	pub docs: RelPath,
+	pub docs: FwdPath,
 	/// What runs write and keep: the grades, the last [`Results`], the
 	/// projections.
 	///
 	/// [`Results`]: crate::prelude::Results
-	pub results: RelPath,
+	pub results: FwdPath,
 	/// What builds write, rebuilt at will and never kept.
-	pub dist: RelPath,
+	pub dist: FwdPath,
 	/// Every suite the subject is evaluated against, exactly one of them a
 	/// document suite.
 	pub suites: Vec<SuiteSource>,
@@ -41,16 +41,16 @@ impl Workspace {
 
 	/// Reads the manifest at the root of `store`.
 	pub async fn read(store: &BlobStore) -> Result<Self> {
-		stored_ext::read(store, &RelPath::new(Self::FILE)).await
+		stored_ext::read(store, &fwd_path!(Workspace::FILE)).await
 	}
 }
 
 impl Default for Workspace {
 	fn default() -> Self {
 		Self {
-			docs: RelPath::new("docs"),
-			results: RelPath::new("results"),
-			dist: RelPath::new("dist"),
+			docs: fwd_path!("docs"),
+			results: fwd_path!("results"),
+			dist: fwd_path!("dist"),
 			suites: Vec::new(),
 		}
 	}
@@ -60,7 +60,7 @@ impl Default for Workspace {
 #[derive(Debug, Clone, PartialEq, Reflect, Serialize, Deserialize)]
 pub enum SuiteSource {
 	/// A directory of the workspace store, ie the workspace's own suite.
-	Local(RelPath),
+	Local(FwdPath),
 	/// Any other store; a relative `fs:` path resolves against the context
 	/// directory, which a workspace run from its own root makes the
 	/// workspace's.
@@ -100,7 +100,7 @@ pub struct SuiteEval {
 impl LoadedWorkspace {
 	/// Reads the workspace whose manifest is at the root of `store`.
 	pub async fn load(store: BlobStore) -> Result<Self> {
-		let manifest_path = RelPath::new(Workspace::FILE);
+		let manifest_path = fwd_path!(Workspace::FILE);
 		if !store.exists(&manifest_path).await.unwrap_or(false) {
 			bevybail!(
 				"no `{}` at the root of the workspace store {}: a workspace \

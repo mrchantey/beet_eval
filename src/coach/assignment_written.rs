@@ -2,12 +2,15 @@ use crate::prelude::*;
 use beet::prelude::*;
 
 /// `<HoldClaim/>`: a coach sitting's first step, holding the claim the
-/// sitting is about, the `claim` param of the request its window was
-/// entered with, ie `--claim=per-weekend`, and reading the `test` it opens
-/// with from the register, before the coach's first turn.
+/// sitting is about, the `claim` param of the url its window was entered
+/// with, ie `coach/per-weekend`, and reading the `test` it opens with from
+/// the register, before the coach's first turn.
+///
+/// The sitting is the behavior a `coach/:claim` route holds, its one thread
+/// mounting none, since the route's mount names it:
 ///
 /// ```bsx
-/// <Thread {(Sequence, RunThread, MountThreadStore{path:"coach/{claim}"})}>
+/// <Thread {Sequence}>
 ///     ..actors..
 ///     <Fallback>
 ///         <Sequence>
@@ -31,7 +34,7 @@ use beet::prelude::*;
 /// ## Errors
 ///
 /// Errors outside an entered thread, for an entry with no `claim` param,
-/// and for a claim the register lacks.
+/// ie a route path naming none, and for a claim the register lacks.
 #[action]
 #[derive(Debug, Default, Clone, Component, Reflect)]
 #[reflect(Component, Default)]
@@ -46,8 +49,8 @@ pub async fn HoldClaim(cx: ActionContext) -> Result<Outcome> {
 				let claim =
 					entry.parts().get_param("claim").ok_or_else(|| {
 						bevyhow!(
-							"`<HoldClaim/>` reads the `claim` param of the request \
-						 its sitting was entered with, ie `--claim=<claim id>`"
+							"`<HoldClaim/>` reads the `claim` param of the url \
+							 its sitting was entered with, ie `coach/<claim id>`"
 						)
 					})?;
 				(window, SmolStr::from(claim)).xok()
@@ -142,7 +145,7 @@ mod test {
 
 	/// The claim `id` of the register in `store`.
 	async fn claim(store: &BlobStore, id: &str) -> Claim {
-		RowTable::<Claim>::new(store.with_subdir(RelPath::new("suites/acme")))
+		RowTable::<Claim>::new(store.with_subdir(fwd_path!("suites/acme")))
 			.get(id)
 			.await
 			.unwrap()
@@ -153,9 +156,21 @@ mod test {
 		Fixture::sittings(store, "coach/per-weekend").await
 	}
 
-	/// `coach.bsx` with the held claim raised, as `next` names its sitting.
+	/// How many times the coach joined the thread of `posts`.
+	fn coach_joins(posts: &[Post]) -> usize {
+		posts
+			.iter()
+			.filter(|post| {
+				SessionOpened::opens(post) && post.author().as_str() == "coach"
+			})
+			.count()
+	}
+
+	/// `coach.bsx` with the held claim raised, as `next` names its sitting,
+	/// its sittings torn down as soon as their sitter leaves.
 	async fn coach() -> FixtureEntry {
 		let mut entry = FixtureEntry::of("coach.bsx").await;
+		entry.linger(Duration::ZERO);
 		entry
 			.request(raise_claim())
 			.status()
@@ -163,9 +178,16 @@ mod test {
 		entry
 	}
 
-	/// The start request of a sitting on `claim`, `--claim=<claim>`.
-	fn sit(claim: &str) -> Request {
-		Request::get("/").with_param("claim", claim)
+	/// A whole sitting on `claim`: sat down at, run to its outcome, then
+	/// left, its thread flushed to the store.
+	fn sitting(
+		entry: &mut FixtureEntry,
+		claim: &str,
+	) -> Result<Outcome, String> {
+		let surface = entry.sit(claim)?;
+		let outcome = entry.outcome(claim);
+		entry.leave(surface);
+		outcome
 	}
 
 	/// A sitting: it adds a claim, raises the held one's evidence and
@@ -175,10 +197,7 @@ mod test {
 	async fn a_sitting_ends_on_its_assignment() {
 		let mut entry = coach().await;
 		next(&mut entry).xpect_starts_with("## Next: coach per-weekend");
-		entry
-			.start(sit("per-weekend"))
-			.unwrap()
-			.xpect_eq(Outcome::PASS);
+		sitting(&mut entry, "per-weekend").xpect_eq(Ok(Outcome::PASS));
 		let held = claim(&entry.store, "per-weekend").await;
 		held.evidence.xpect_eq(Evidence::OBSERVED);
 		held.status.xpect_eq(ClaimStatus::Testing);
@@ -215,25 +234,62 @@ mod test {
 		next(&mut entry).xpect_starts_with("## Next: coach traders-return");
 	}
 
-	/// A sitting's mount is filled from the claim it is entered with, so an
-	/// entry naming none is refused.
+	/// A second sitting on the same claim continues its stored thread, the
+	/// coach joining it again.
 	#[beet::test(timeout_ms = 120000)]
-	async fn a_sitting_needs_its_claim() {
-		coach()
-			.await
-			.start(Request::get("/"))
+	async fn a_second_sitting_continues_the_thread() {
+		let mut entry = coach().await;
+		sitting(&mut entry, "per-weekend").xpect_eq(Ok(Outcome::PASS));
+		let surface = entry.sit("per-weekend").unwrap();
+		entry.leave(surface);
+		let threads = Fixture::threads(&entry.store, "coach/per-weekend").await;
+		threads.len().xpect_eq(1);
+		coach_joins(&threads[0].1).xpect_eq(2);
+	}
+
+	/// Two people on one claim sit in one sitting: the coach joins once and
+	/// answers once, and the sitting runs on while either remains.
+	#[beet::test(timeout_ms = 120000)]
+	async fn two_people_share_a_sitting() {
+		let mut entry = coach().await;
+		let first = entry.sit("per-weekend").unwrap();
+		let second = entry.sit("per-weekend").unwrap();
+		entry.outcome("per-weekend").xpect_eq(Ok(Outcome::PASS));
+		entry.leave(first);
+		entry.outcome("per-weekend").xpect_eq(Ok(Outcome::PASS));
+		entry.leave(second);
+		let threads = Fixture::threads(&entry.store, "coach/per-weekend").await;
+		threads.len().xpect_eq(1);
+		coach_joins(&threads[0].1).xpect_eq(1);
+		sittings(&entry.store).await[0]
+			.iter()
+			.filter(|post| post.starts_with("Your assignment"))
+			.count()
+			.xpect_eq(1);
+	}
+
+	/// A sitting on a claim the register lacks cannot open, its seed reading
+	/// no row for the claim, and leaves no sitting behind.
+	#[beet::test(timeout_ms = 120000)]
+	async fn a_sitting_needs_a_registered_claim() {
+		let mut entry = coach().await;
+		entry
+			.sit("no-such-claim")
 			.unwrap_err()
-			.to_string()
-			.xpect_contains("names the param `claim`");
+			.xpect_contains("acme/claims/no-such-claim is no row");
+		Fixture::sittings(&entry.store, "coach/no-such-claim")
+			.await
+			.len()
+			.xpect_eq(0);
 	}
 
 	/// The coach's store is the workspace suite's assets: a write under
-	/// `docs/` lands there and never in the documents, and a `..` above the
-	/// scope is dropped by `RelPath`, keeping the write inside it.
+	/// `docs/` lands there and never in the documents, and a write climbing
+	/// out of the scope with `..` is refused, the coach told why.
 	#[beet::test(timeout_ms = 120000)]
 	async fn the_coach_writes_only_its_notes() {
 		let mut entry = coach().await;
-		entry.start(sit("per-weekend")).unwrap();
+		sitting(&mut entry, "per-weekend").unwrap();
 		let fixture = Fixture::over(entry.store.clone());
 		fixture
 			.read("suites/acme/assets/docs/product.md")
@@ -243,15 +299,21 @@ mod test {
 			.read("docs/product.md")
 			.await
 			.xpect_contains("TODO(ask decision: monthly or per weekend?)");
-		fixture
-			.read("suites/acme/assets/docs/brand.md")
+		entry
+			.store
+			.exists(&fwd_path!("suites/acme/assets/docs/brand.md"))
 			.await
-			.xpect_eq("escaped");
+			.unwrap()
+			.xpect_false();
 		fixture
 			.read("docs/brand.md")
 			.await
 			.xnot()
 			.xpect_contains("escaped");
+		sittings(&entry.store).await[0]
+			.iter()
+			.any(|post| post.contains("climbs out of its container"))
+			.xpect_true();
 	}
 
 	/// The loop stops at the sitting `next` names, a person's to hold,

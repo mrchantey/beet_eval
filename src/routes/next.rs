@@ -75,7 +75,7 @@ mod test {
 		fixture
 			.store
 			.insert(
-				&RelPath::new("docs/brand.md"),
+				&fwd_path!("docs/brand.md"),
 				brand.replace("## Voice", "## Tone"),
 			)
 			.await

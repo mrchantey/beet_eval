@@ -67,7 +67,7 @@ impl NextUnit {
 		match (&step.verb, step.targets.first()) {
 			(NextVerb::Done, _) => Some("done".into()),
 			(NextVerb::Coach, Some(claim)) => Some(format!(
-				"sit down with the coach on {claim}, its sitting entered with `--claim={claim}`"
+				"sit down with the coach on {claim}, its sitting entered by its url, `coach/{claim}`"
 			)),
 			(NextVerb::Coach, None) => Some("sit down with the coach".into()),
 			_ => None,

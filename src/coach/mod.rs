@@ -3,9 +3,13 @@
 //! tested on the [`Evidence`] ladder, and the document suite's coach
 //! actions, the moves a sitting makes against them.
 //!
-//! A sitting is a conversation with the owner, held by `RunThread` in a
-//! workspace's `coach.bsx` under a surface to type into and entered with the
-//! start request, `--claim=<claim id>`, so it is never a unit the loop runs.
+//! A sitting is a conversation with the owner, a held thread entered by its
+//! url, `coach/<claim id>`: a workspace's `coach.bsx` serves the url as a page
+//! each surface builds its own of, whose window joins the claim's thread, and
+//! the route holds the sitting's behavior, `templates/CoachSitting.bsx`,
+//! started when the first person opens the url and stopped a linger after
+//! the last leaves. So it is never a unit the loop runs, and two people on one
+//! claim sit in one sitting.
 //! It holds the claim [`Claim::pick`] picks, the highest stakes, then the
 //! least evidence, then an open one, which `eval/next` names when it is
 //! fatal at evidence 0 or 1, [`HoldClaim`] reading it off the entry. The

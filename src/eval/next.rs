@@ -199,7 +199,7 @@ impl NextStep {
 	/// documents.
 	fn choose(
 		workspace: &LoadedWorkspace,
-		docs: &RelPath,
+		docs: &FwdPath,
 		rows: &[DocumentRow],
 		claims: &[&Claim],
 		results: &Results,

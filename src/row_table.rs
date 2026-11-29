@@ -27,7 +27,7 @@ impl<T: TableStoreRow> RowTable<T> {
 	pub async fn push(&self, row: T) -> Result {
 		stored_ext::write(
 			&self.store,
-			&Self::path(&row.key().to_string()),
+			&Self::path(&row.key().to_string())?,
 			&row,
 		)
 		.await
@@ -35,17 +35,17 @@ impl<T: TableStoreRow> RowTable<T> {
 
 	/// The row at `key`, an error if there is none or it does not parse.
 	pub async fn get(&self, key: &str) -> Result<T> {
-		stored_ext::read(&self.store, &Self::path(key)).await
+		stored_ext::read(&self.store, &Self::path(key)?).await
 	}
 
 	/// Whether a row is at `key`.
 	pub async fn exists(&self, key: &str) -> Result<bool> {
-		self.store.exists(&Self::path(key)).await
+		self.store.exists(&Self::path(key)?).await
 	}
 
 	/// Removes the row at `key`.
 	pub async fn remove(&self, key: &str) -> Result {
-		self.store.remove(&Self::path(key)).await
+		self.store.remove(&Self::path(key)?).await
 	}
 
 	/// Every row in key order, with the reason for each row that could not
@@ -53,7 +53,7 @@ impl<T: TableStoreRow> RowTable<T> {
 	/// absent table is empty.
 	pub async fn all(&self) -> Result<(Vec<T>, Vec<String>)> {
 		let table = T::table_name();
-		let scoped = self.store.with_subdir(RelPath::new(table.as_str()));
+		let scoped = self.store.with_subdir(FwdPath::new(table.as_str())?);
 		if !scoped.store_exists().await.unwrap_or(false) {
 			return (Vec::new(), Vec::new()).xok();
 		}
@@ -62,7 +62,7 @@ impl<T: TableStoreRow> RowTable<T> {
 		let mut rows = Vec::new();
 		let mut problems = Vec::new();
 		for key in keys {
-			let path = Self::path(key.as_str());
+			let path = Self::path(key.as_str())?;
 			match stored_ext::read::<T>(&self.store, &path).await {
 				Ok(row) if row.key().to_string() == key.as_str() => {
 					rows.push(row)
@@ -78,7 +78,7 @@ impl<T: TableStoreRow> RowTable<T> {
 	}
 
 	/// The blob path of the row at `key`.
-	fn path(key: &str) -> RelPath {
-		RelPath::new(format!("{}/{key}", T::table_name()))
+	fn path(key: &str) -> Result<FwdPath> {
+		FwdPath::new(format!("{}/{key}", T::table_name()))
 	}
 }

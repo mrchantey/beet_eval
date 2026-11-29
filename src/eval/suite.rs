@@ -48,7 +48,7 @@ pub struct SuiteManifest {
 	/// a `ref:<slug>` entry naming the work and the idea taken from it.
 	pub sources: BTreeMap<SourceTag, String>,
 	/// A document suite's outline, ie `outline.json`.
-	pub outline: Option<RelPath>,
+	pub outline: Option<FwdPath>,
 }
 
 impl SuiteManifest {
@@ -155,7 +155,7 @@ impl LoadedSuite {
 	) -> Result<(Self, Vec<String>)> {
 		let manifest = stored_ext::read::<SuiteManifest>(
 			&store,
-			&RelPath::new(SuiteManifest::FILE),
+			&fwd_path!(SuiteManifest::FILE),
 		)
 		.await?;
 		let mut problems = Vec::new();
@@ -231,7 +231,7 @@ mod test {
 	async fn one_blob_per_row_on_fs() {
 		let dir = TempDir::new().unwrap();
 		let store = BlobStore::new(FsStore::new((*dir).clone()))
-			.with_subdir("suites/acme".into());
+			.with_subdir(fwd_path!("suites/acme"));
 		let evals = RowTable::<Eval>::new(store.clone());
 		evals.push(eval("product.origin")).await.unwrap();
 		evals.push(eval("market.competitors-named")).await.unwrap();
@@ -242,8 +242,8 @@ mod test {
 			.unwrap()
 			.xtap(|paths| paths.sort())
 			.xpect_eq(vec![
-				RelPath::new("evals/market.competitors-named"),
-				RelPath::new("evals/product.origin"),
+				fwd_path!("evals/market.competitors-named"),
+				fwd_path!("evals/product.origin"),
 			]);
 		fs_ext::read_to_string(dir.join("suites/acme/evals/product.origin"))
 			.unwrap()

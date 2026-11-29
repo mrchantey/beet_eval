@@ -13,7 +13,7 @@ pub async fn EvalResults(
 	cx: ActionContext<Request>,
 ) -> Result<DataPage<Results>> {
 	let run = Run::of(&cx.caller).await?;
-	let summary = RelPath::new(Results::SUMMARY);
+	let summary = fwd_path!(Results::SUMMARY);
 	stored_ext::write(&run.workspace.results(), &summary, &run.results).await?;
 	let written =
 		format!("{}/{}", run.workspace.manifest.results, Results::SUMMARY);
@@ -45,7 +45,7 @@ mod test {
 			);
 		let summary = stored_ext::read::<Results>(
 			&fixture.store,
-			&RelPath::new("results/summary.json"),
+			&fwd_path!("results/summary.json"),
 		)
 		.await
 		.unwrap();

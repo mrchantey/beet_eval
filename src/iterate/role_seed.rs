@@ -30,7 +30,7 @@ pub fn RoleSeed(
 			async move |cx: ActionContext<ThreadEntry>| -> Result<String> {
 				let workspace = LoadedWorkspace::of(&cx.caller).await?;
 				let suite = workspace.document_suite()?;
-				let path = RelPath::new(format!("seeds/{role}.md"));
+				let path = FwdPath::new(format!("seeds/{role}.md"))?;
 				let bytes = suite.store.get(&path).await.map_err(|err| {
 					bevyhow!(
 						"the document suite {} has no seed for the {role}: {err}",
@@ -121,7 +121,7 @@ mod test {
 			.await
 			.xpect_contains("We charge per weekend");
 		let grades =
-			RowTable::<Grade>::new(store.with_subdir(RelPath::new("results")));
+			RowTable::<Grade>::new(store.with_subdir(fwd_path!("results")));
 		grades
 			.get("product.origin")
 			.await
@@ -156,7 +156,7 @@ mod test {
 			.await
 			.xpect_contains("Acme Stalls");
 		store
-			.exists(&RelPath::new("dist/acme_course/01-business-plan.cells.md"))
+			.exists(&fwd_path!("dist/acme_course/01-business-plan.cells.md"))
 			.await
 			.unwrap()
 			.xpect_false();
@@ -185,8 +185,8 @@ mod test {
 			.await
 			.xpect_contains("Acme Stalls");
 		store
-			.exists(&RelPath::new(
-				"acme_course/01-business-plan/word/document.xml",
+			.exists(&fwd_path!(
+				"acme_course/01-business-plan/word/document.xml"
 			))
 			.await
 			.unwrap()

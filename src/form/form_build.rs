@@ -14,28 +14,28 @@ pub struct FormBuild;
 impl FormBuild {
 	/// The directory below the build directory the form of `rubric` is
 	/// unpacked into, ie `acme_course/01-business-plan`.
-	pub fn parts_dir(rubric: &RubricRef) -> RelPath {
-		RelPath::new(rubric.suite()).join(rubric.rubric())
+	pub fn parts_dir(rubric: &RubricRef) -> Result<FwdPath> {
+		FwdPath::new(rubric.suite())?.try_join(rubric.rubric())
 	}
 
 	/// The path below the build directory a build writes the built form's
 	/// [`CellsReport`] to, beside the form, which the triage reads as built.
-	pub fn cells_path(rubric: &RubricRef) -> RelPath {
-		RelPath::new(rubric.suite())
-			.join(format!("{}.cells.md", rubric.rubric()))
+	pub fn cells_path(rubric: &RubricRef) -> Result<FwdPath> {
+		FwdPath::new(rubric.suite())?
+			.try_join(format!("{}.cells.md", rubric.rubric()))
 	}
 
 	/// The path below the build directory a form's [`AnswerSheet`] is
 	/// written to, beside the form, ie `acme_course/01-business-plan.answers.md`.
-	pub fn answers_path(rubric: &RubricRef) -> RelPath {
-		RelPath::new(rubric.suite())
-			.join(format!("{}.answers.md", rubric.rubric()))
+	pub fn answers_path(rubric: &RubricRef) -> Result<FwdPath> {
+		FwdPath::new(rubric.suite())?
+			.try_join(format!("{}.answers.md", rubric.rubric()))
 	}
 
 	/// Whether `parts` holds an unpacked form.
 	pub async fn is_unpacked(parts: &BlobStore) -> Result<bool> {
 		parts
-			.exists(&RelPath::new(OpcPackage::CONTENT_TYPES_PATH))
+			.exists(&fwd_path!(OpcPackage::CONTENT_TYPES_PATH))
 			.await
 	}
 
@@ -54,7 +54,7 @@ impl FormBuild {
 		}
 		let count = entries.len();
 		for (path, bytes) in entries {
-			parts.insert(&RelPath::new(path.as_str()), bytes).await?;
+			parts.insert(&FwdPath::new(path.as_str())?, bytes).await?;
 		}
 		count.xok()
 	}
@@ -105,7 +105,7 @@ mod test {
 		original.sort();
 		entries.xpect_eq(original);
 
-		let document = RelPath::new("word/document.xml");
+		let document = fwd_path!("word/document.xml");
 		let xml =
 			String::from_utf8(parts.get(&document).await.unwrap().to_vec())
 				.unwrap()

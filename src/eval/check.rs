@@ -13,7 +13,7 @@ use beet::prelude::*;
 #[derive(Debug, Clone, PartialEq, Reflect, Serialize, Deserialize)]
 pub struct CheckRef {
 	/// The route below `check/`, ie `sections` for `check/sections`.
-	pub route: RelPath,
+	pub route: FwdPath,
 	/// The route's params as its flags name them, each a string or a list of
 	/// strings, ie `{"document": "brand"}` for `--document=brand`.
 	pub params: Value,
@@ -24,7 +24,7 @@ impl CheckRef {
 	/// serializable params type, ie [`SectionsCheckParams`].
 	pub fn new(route: &str, params: impl Serialize) -> Result<Self> {
 		Self {
-			route: RelPath::new(route),
+			route: FwdPath::new(route)?,
 			params: Value::from_serde(params)?,
 		}
 		.xok()

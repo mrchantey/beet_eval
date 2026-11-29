@@ -12,7 +12,7 @@ use beet::prelude::*;
 pub struct DocumentSet {
 	/// The documents directory as the workspace names it, ie `docs`, which
 	/// a message prefixes a file with.
-	dir: RelPath,
+	dir: FwdPath,
 	/// The world the documents are parsed into.
 	world: World,
 	/// Every file read, in path order.
@@ -26,7 +26,7 @@ pub struct DocumentFile {
 	/// `market/customers` for a promoted child.
 	pub name: SmolStr,
 	/// The file, relative to the documents directory, ie `market.md`.
-	pub file: RelPath,
+	pub file: FwdPath,
 	/// The document's root in the set's world.
 	pub root: Entity,
 	/// What could not be read, ie frontmatter that does not parse.
@@ -43,7 +43,7 @@ impl DocumentSet {
 
 	/// Reads every document of `store`, the documents directory the
 	/// workspace names `dir`; an absent directory is an empty set.
-	pub async fn load(store: &BlobStore, dir: RelPath) -> Result<Self> {
+	pub async fn load(store: &BlobStore, dir: FwdPath) -> Result<Self> {
 		let mut sources = Vec::new();
 		if store.store_exists().await.unwrap_or(false) {
 			for path in store.list().await? {
@@ -61,8 +61,8 @@ impl DocumentSet {
 	/// The set of `sources`, each a file's path under the documents
 	/// directory `dir` and its bytes.
 	pub fn from_sources(
-		dir: RelPath,
-		mut sources: Vec<(RelPath, MediaBytes)>,
+		dir: FwdPath,
+		mut sources: Vec<(FwdPath, MediaBytes)>,
 	) -> Result<Self> {
 		sources
 			.sort_by(|(left, _), (right, _)| left.as_str().cmp(right.as_str()));
@@ -116,7 +116,7 @@ impl DocumentSet {
 	}
 
 	/// The documents directory as the workspace names it.
-	pub fn dir(&self) -> &RelPath { &self.dir }
+	pub fn dir(&self) -> &FwdPath { &self.dir }
 
 	/// A document's file as a message names it, ie `docs/brand.md`.
 	pub fn path_of(&self, document: &DocumentFile) -> String {
@@ -253,7 +253,7 @@ impl DocumentSet {
 
 	/// A file's document name: its path without its extension, an `index`
 	/// naming its directory.
-	fn name_of(path: &RelPath) -> SmolStr {
+	fn name_of(path: &FwdPath) -> SmolStr {
 		let path = path.as_str();
 		let stem = Self::EXTENSIONS
 			.iter()
@@ -300,10 +300,10 @@ TODO(ask decision: playful or plain?) and TODO(ask fact: who reads it)
 
 	fn set(sources: Vec<(&str, MediaBytes)>) -> DocumentSet {
 		DocumentSet::from_sources(
-			RelPath::new("docs"),
+			fwd_path!("docs"),
 			sources
 				.into_iter()
-				.map(|(path, bytes)| (RelPath::new(path), bytes))
+				.map(|(path, bytes)| (FwdPath::new(path).unwrap(), bytes))
 				.collect(),
 		)
 		.unwrap()

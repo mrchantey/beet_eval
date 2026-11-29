@@ -1,70 +1,31 @@
 <!--
 The acme workspace's coach: a person's sitting on one claim of the register,
-held by `{RunThread}` and entered with the start request, the coach scripted
-under the mock provider:
+a held thread entered by its url, the coach scripted under the mock provider:
 
-    just cli --entry=<a copy of this directory>/coach.bsx --claim=<claim id>
+    just cli --entry=<a copy of this directory>/coach.bsx coach/<claim id>
+    ssh -t <host> /coach/<claim id>   # under `--server=tui,ssh`
 
-The sitting's thread mounts `coach/{claim}`, stored under the workspace
-suite's `assets/threads`, so each claim's sittings continue one thread about
-it. Its seed is the coach's procedure, the actions table, the register and the
-claim held, and it asks a question a turn until the coach writes the claim's
-assignment, which ends it as a pass, the transcript left on the surface.
-A live workspace's entry is this one with `{ModelStreamer{provider:OpenAi}}`
-for the coach and `{UserInput}` for the owner.
+`coach/:claim` is a page each surface builds its own of (`{PrefabPage}`),
+whose `<Thread {PageWindow}>` is a window onto the claim's thread, mounted
+`coach/{claim}` and stored under the workspace suite's `assets/threads`, so
+each claim's sittings continue one thread about it. The route holds the
+sitting's behavior, `templates/CoachSitting.bsx` (`{HoldThread}`): it starts
+when the first person opens the url, two people on one claim sit in one
+sitting each with their own composer, and it stops a linger after the last
+of them leaves, starting again, its coach joining again, on the next visit.
+The sitting ends as a pass once the coach writes the claim's assignment, the
+transcript left on the surface.
 -->
 <CallOnReady {(TuiServer, SweepDescendants)}>
 <Router {(Layout(Template("AppShell")), RequestLogger, HelpHandler, JsonTableStore{path:"suites/acme/assets/threads"})}>
-	<Route path="/" {FixedPage}>
-		<ThreadView {OfThread($sitting)}/>
-		<CreatePostForm {OfThread($sitting)}/>
-	</Route>
 	<Route path="eval"><EvalRoutes/></Route>
 	<Route path="check"><CheckRoutes/></Route>
-	<Thread bx:ref="sitting" {(Sequence, RunThread, MountThreadStore{path:"coach/{claim}"})}>
-		<CreateActor id=1 name="System" kind="System">
-			<RoleSeed role="coach"/>
-			<RoutePost path="eval/rows?suite=acme_biz&table=actions"/>
-			<RoutePost path="eval/rows?suite=acme&table=claims"/>
-			<RoutePost path="eval/rows?suite=acme&table=claims&key={claim}"/>
-		</CreateActor>
-		<Fallback>
-			<Sequence>
-				<HoldClaim/>
-				<Repeat>
-					<Sequence>
-						<RepeatWhileFunctionCallOutput>
-							<CreateActor id=7 name="Coach" kind="Agent" {MockPostStreamer{script:[
-								Call{tool:"eval/rows", arguments:{suite:"acme", table:"claims"}},
-								Call{tool:"eval/put", arguments:{row:{
-									id:"traders-return", claim:"Traders who try a stall come back the next weekend.",
-									block:"product#idea", evidence:0, stakes:"Fatal", status:"Open", test:"", sources:[],
-								}}},
-								Call{tool:"write-text", arguments:{path:"docs/product.md", text:"Two traders paid for last weekend."}},
-								Call{tool:"write-text", arguments:{path:"../../../docs/brand.md", text:"escaped"}},
-								Text("Who paid, and how much?"),
-								Call{tool:"eval/put", arguments:{row:{
-									id:"per-weekend", claim:"Traders will pay per weekend rather than by the month.",
-									block:"product#pricing", evidence:2, stakes:"Fatal", status:"Testing",
-									test:"Ask three traders on Saturday to book the next weekend at $120.",
-									sources:["owner 2026-11-18"],
-								}}},
-								Text("Your assignment: ask three traders on Saturday to book the next weekend at $120."),
-							]}}>
-								<Router>
-									<RouteTool path="eval/rows"/>
-									<RouteTool path="eval/put" params="suite=acme&table=claims"/>
-									<Fragment {DirPath("suites/acme/assets")}><StoreToolset/></Fragment>
-								</Router>
-							</CreateActor>
-						</RepeatWhileFunctionCallOutput>
-						<AssignmentWritten/>
-						<CreateActor id=8 name="Owner" kind="User" {MockPostStreamer{custom_response:"Two traders paid $120 each for last weekend."}}/>
-					</Sequence>
-				</Repeat>
-			</Sequence>
-			<EndWith/>
-		</Fallback>
-	</Thread>
+	<Route path="coach/:claim" {(PrefabPage, MountThreadStore{path:"coach/{claim}"}, HoldThread{source:Document("templates/CoachSitting.bsx")})}>
+		<template>
+			<Thread bx:ref="sitting" {PageWindow}/>
+			<ThreadView {OfThread($sitting)}/>
+			<CreatePostForm {OfThread($sitting)}/>
+		</template>
+	</Route>
 </Router>
 </CallOnReady>

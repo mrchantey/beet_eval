@@ -71,7 +71,7 @@ impl Fixture {
 		}
 		store
 			.insert(
-				&RelPath::new(Self::FORM),
+				&fwd_path!(Fixture::FORM),
 				Self::blank_form().bytes().to_vec(),
 			)
 			.await
@@ -151,7 +151,11 @@ impl Fixture {
 	/// The text at `path` in the workspace store.
 	pub async fn read(&self, path: &str) -> String {
 		String::from_utf8(
-			self.store.get(&RelPath::new(path)).await.unwrap().to_vec(),
+			self.store
+				.get(&FwdPath::new(path).unwrap())
+				.await
+				.unwrap()
+				.to_vec(),
 		)
 		.unwrap()
 	}
@@ -166,7 +170,7 @@ impl Fixture {
 	/// Writes `text` at `path` in the workspace store.
 	pub async fn write(&self, path: &str, text: &str) {
 		self.store
-			.insert(&RelPath::new(path), text.to_string())
+			.insert(&FwdPath::new(path).unwrap(), text.to_string())
 			.await
 			.unwrap();
 	}
@@ -180,10 +184,10 @@ impl Fixture {
 	) -> Vec<(Thread, Vec<Post>)> {
 		let records = ThreadStore::new(
 			JsonTableStore::over(
-				store.with_subdir(RelPath::new("suites/acme/assets/threads")),
+				store.with_subdir(fwd_path!("suites/acme/assets/threads")),
 			)
 			.unwrap(),
-			RelPath::new(dir),
+			FwdPath::new(dir).unwrap(),
 		)
 		.unwrap();
 		let mut threads = records.threads().await.unwrap_or_default();
@@ -277,8 +281,8 @@ impl Fixture {
 /// One of the fixture's entries built as the binary builds it, over a fresh
 /// copy of the workspace, every agent scripted: `iterate.bsx`, the loop at
 /// `iterate` and each role at its own route, ie `grade/product`, or
-/// `coach.bsx`, the coach's sitting held by its `RunThread`, started by
-/// [`Self::start`].
+/// `coach.bsx`, the coach's sittings held by its `coach/:claim` route, sat in
+/// by [`Self::sit`].
 pub(crate) struct FixtureEntry {
 	app: App,
 	router: Entity,
@@ -294,7 +298,7 @@ impl FixtureEntry {
 	/// own count, over a fresh copy of the workspace.
 	pub async fn looping(turns: u32) -> Self {
 		let store = Fixture::workspace().await;
-		let path = RelPath::new(Self::LOOP_THREAD);
+		let path = fwd_path!(FixtureEntry::LOOP_THREAD);
 		let source =
 			String::from_utf8(store.get(&path).await.unwrap().to_vec())
 				.unwrap();
@@ -328,8 +332,13 @@ impl FixtureEntry {
 	/// disarmed.
 	async fn build(store: BlobStore, name: &str) -> Self {
 		let mut app = App::new();
-		app.add_plugins(MinimalPlugins)
-			.install_types::<(RouterPlugin, EvalPlugin)>();
+		// the navigator and its page host, so a sitting opens a surface
+		app.add_plugins(MinimalPlugins).install_types::<(
+			RouterPlugin,
+			NavigatorPlugin,
+			PageHostPlugin,
+			EvalPlugin,
+		)>();
 		let prescans = app
 			.world_mut()
 			.get_resource_or_init::<PrescanRegistry>()
@@ -373,20 +382,80 @@ impl FixtureEntry {
 		})
 	}
 
-	/// The outcome of starting the entry with `request`, as the start verb
-	/// starts it, ie `Request::get("/").with_param("claim", "per-weekend")`:
-	/// its one `RunThread` called with the request, the app updated until
-	/// the run ends.
-	pub fn start(&mut self, request: Request) -> Result<Outcome> {
-		let run = self
-			.app
-			.world_mut()
-			.query_filtered::<Entity, With<RunThread>>()
-			.single(self.app.world())
+	/// A person sitting down at `coach/<claim>`: a surface opened on the url
+	/// as a terminal opens one ([`PageHost::open`]), answered once its page
+	/// is bound, its window then attending the claim's held thread.
+	/// Despawning it, [`Self::leave`], is the sitter leaving.
+	///
+	/// ## Errors
+	///
+	/// Errors with the page's [`NavigationError`] when the sitting cannot
+	/// open, ie its seed cannot be read, the surface closed again.
+	pub fn sit(&mut self, claim: &str) -> Result<Entity, String> {
+		let url = format!("/coach/{claim}");
+		let (surface, page) = self
+			.until(self.router, async move |router| {
+				let surface = router
+					.world()
+					.spawn(PageHost::open(router.id(), url, UVec2::new(80, 24)))
+					.await;
+				let page = PageHost::bound_page(&surface).await?;
+				Ok::<_, BevyError>((surface.id(), page))
+			})
 			.unwrap();
-		self.until(run, async move |run| {
-			run.call::<Request, Outcome>(request).await
+		let world = self.app.world_mut();
+		match world.get::<NavigationError>(page).cloned() {
+			Some(NavigationError(message)) => {
+				world.entity_mut(surface).despawn();
+				Err(message)
+			}
+			None => Ok(surface),
+		}
+	}
+
+	/// What the sitting on `claim` ran to, the app updated until its held
+	/// thread's behavior finishes ([`HeldThread::outcome`]), its error as
+	/// text.
+	pub fn outcome(&mut self, claim: &str) -> Result<Outcome, String> {
+		let claim = SmolStr::from(claim);
+		self.update_until(move |world| {
+			world
+				.query::<&HeldThread>()
+				.iter(world)
+				.find(|held| {
+					world.get::<ThreadEntry>(held.window()).is_some_and(
+						|entry| {
+							entry.parts().get_param("claim")
+								== Some(claim.as_str())
+						},
+					)
+				})
+				.and_then(|held| held.outcome().clone())
 		})
+	}
+
+	/// The sitter at `surface` leaving, the app updated until every held
+	/// thread left unattended is torn down, its records flushed to the store,
+	/// a linger after, so a sitting another sitter still attends runs on.
+	pub fn leave(&mut self, surface: Entity) {
+		self.app.world_mut().entity_mut(surface).despawn();
+		self.update_until(|world| {
+			world
+				.query_filtered::<(), (With<HeldThread>, Without<Attendees>)>()
+				.iter(world)
+				.next()
+				.is_none()
+				.then_some(())
+		});
+	}
+
+	/// Every held thread's behavior run on for `linger` after its last
+	/// sitter leaves, in place of the route's own.
+	pub fn linger(&mut self, linger: Duration) {
+		let world = self.app.world_mut();
+		for mut hold in world.query::<&mut HoldThread>().iter_mut(world) {
+			hold.until = HoldUntil::Unattended(linger);
+		}
 	}
 
 	/// What `func` answers of `entity`, the app updated until it does.
@@ -403,9 +472,17 @@ impl FixtureEntry {
 				Ok(())
 			},
 		);
+		self.update_until(move |_| answer.lock().unwrap().take())
+	}
+
+	/// The app updated until `func` answers of its world.
+	fn update_until<O>(
+		&mut self,
+		mut func: impl FnMut(&mut World) -> Option<O>,
+	) -> O {
 		for _ in 0..20_000 {
 			self.app.update();
-			if let Some(answer) = answer.lock().unwrap().take() {
+			if let Some(answer) = func(self.app.world_mut()) {
 				return answer;
 			}
 		}

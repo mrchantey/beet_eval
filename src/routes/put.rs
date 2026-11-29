@@ -27,7 +27,7 @@ pub async fn EvalPut(
 	/// The workspace store path of a file holding the row, in place of
 	/// `--row`, for a row too long for a command line.
 	#[param]
-	from: Option<RelPath>,
+	from: Option<FwdPath>,
 	cx: ActionContext<Request>,
 ) -> Result<Response> {
 	let workspace = LoadedWorkspace::of(&cx.caller).await?;
@@ -169,7 +169,7 @@ mod test {
 		eval = eval.replace("\"Generic\"", "{\"Binary\": {\"check\": null}}");
 		fixture
 			.store
-			.insert(&RelPath::new("drafts/origin.json"), eval)
+			.insert(&fwd_path!("drafts/origin.json"), eval)
 			.await
 			.unwrap();
 		fixture

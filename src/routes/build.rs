@@ -33,14 +33,15 @@ pub async fn EvalBuild(
 			"{reference} is not built while its answers are not approved: {}; write them in {}/{} and review them with `eval/answers {reference}`\n",
 			state.describe(),
 			workspace.manifest.dist,
-			FormBuild::answers_path(&reference)
+			FormBuild::answers_path(&reference)?
 		))
 		.xok();
 	}
 	let dist = workspace.dist();
 	let dist_dir = &workspace.manifest.dist;
-	let output = RelPath::new(reference.suite()).join(spec.output.as_str());
-	let parts_dir = FormBuild::parts_dir(&reference);
+	let output =
+		FwdPath::new(reference.suite())?.try_join(spec.output.as_str())?;
+	let parts_dir = FormBuild::parts_dir(&reference)?;
 	let parts = dist.with_subdir(parts_dir.clone());
 	let blank = suite.store.blob(spec.form.clone()).get_media().await?;
 	let mut log = Vec::new();
@@ -59,7 +60,7 @@ pub async fn EvalBuild(
 		bevyhow!("the parts in {dist_dir}/{parts_dir}/ no longer read: {err}")
 	})?;
 	dist.insert(&output, built.bytes().to_vec()).await?;
-	let cells_path = FormBuild::cells_path(&reference);
+	let cells_path = FormBuild::cells_path(&reference)?;
 	let count = cells.len();
 	let report = rsx! {
 		<CellsReport
@@ -126,7 +127,7 @@ mod test {
 		fixture
 			.store
 			.insert(
-				&RelPath::new(document),
+				&FwdPath::new(document).unwrap(),
 				xml.replacen(
 					"<w:tc><w:p/></w:tc>",
 					"<w:tc><w:p><w:r><w:t>Acme Stalls</w:t></w:r></w:p></w:tc>",
@@ -158,7 +159,7 @@ mod test {
 
 		fixture
 			.store
-			.insert(&RelPath::new(document), "<w:document>")
+			.insert(&FwdPath::new(document).unwrap(), "<w:document>")
 			.await
 			.unwrap();
 		fixture
