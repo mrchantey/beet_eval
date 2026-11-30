@@ -647,6 +647,7 @@ name = "beet"
 version = "0.0.9-dev.16"
 dependencies = [
  "beet_action",
+ "beet_av",
  "beet_core",
  "beet_extra",
  "beet_infra",
@@ -687,6 +688,10 @@ dependencies = [
  "scoped_static_storage",
  "thiserror 2.0.21",
 ]
+
+[[package]]
+name = "beet_av"
+version = "0.0.9-dev.16"
 
 [[package]]
 name = "beet_core"
@@ -906,6 +911,7 @@ dependencies = [
 name = "beet_thread"
 version = "0.0.9-dev.16"
 dependencies = [
+ "async-channel",
  "async-lock",
  "async-openai",
  "base64 0.22.1",
