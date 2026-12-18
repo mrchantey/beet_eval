@@ -14,4 +14,4 @@ Acme Stalls, *Stalls that come fitted*.
 
 ## Voice
 
-TODO(ask): how plain or playful the voice is.
+TODO(ask fact: how plain or playful the voice is.)

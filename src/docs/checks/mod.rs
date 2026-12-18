@@ -18,6 +18,7 @@
 //! | [`AgreesCheck`] | [`AgreesCheckParams`] | the document's title or tagline appears verbatim in the section that owns it, or both are still open asks |
 //! | [`AsksCheck`] | [`AsksCheckParams`] | no ask is open anywhere under the documents directory |
 //! | [`SectionsCheck`] | [`SectionsCheckParams`] | the document's `##` headings are exactly these, in order |
+//! | [`SourceTalkCheck`] | [`SourceTalkCheckParams`] | no paragraph of the documents speaks of what their sources hold or lack |
 //! | [`BlockCheck`] | [`BlockCheckParams`] | the named `csv` block is defined once, under its section, with exactly these columns, each typed cell of its type |
 //!
 //! A verdict lays a failure at the documents whose shape it concerns, which
@@ -34,7 +35,7 @@
 //! A document suite's
 //! [`Outline`] generates the
 //! `document`, `sections` and `block` evals of its documents and blocks and
-//! the `frontmatter` and `summary` evals over the set; the suite writes the
+//! the `frontmatter`, `summary` and `source-talk` evals over the set; the suite writes the
 //! rest as rows. `eval/check` also refuses an anchor, a block's home or a
 //! check's section naming a document or a section the outline does not
 //! declare, so the outline's sections stay the one list of addresses.
@@ -45,6 +46,7 @@ mod document;
 mod frontmatter;
 mod h1;
 mod sections;
+mod source_talk;
 mod summary;
 mod tagline;
 pub use agrees::*;
@@ -54,6 +56,7 @@ pub use document::*;
 pub use frontmatter::*;
 pub use h1::*;
 pub use sections::*;
+pub use source_talk::*;
 pub use summary::*;
 pub use tagline::*;
 
@@ -74,6 +77,7 @@ pub fn CheckRoutes() -> impl Bundle {
 		H1Check,
 		TaglineCheck,
 		SummaryCheck,
+		SourceTalkCheck,
 		AgreesCheck,
 		AsksCheck,
 		SectionsCheck,
@@ -93,7 +97,7 @@ impl DocumentSet {
 		let store = LoadedWorkspace::store_of(caller).await?;
 		let manifest = Workspace::read(&store).await?;
 		let mut documents = DocumentSet::load(
-			&store.with_subdir(manifest.docs.clone()),
+			&store.with_subfolder(manifest.docs.clone()),
 			manifest.docs,
 		)
 		.await?;

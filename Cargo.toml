@@ -16,9 +16,11 @@ default = []
 # stays free of it, and `vault`
 # opens the sealed `secrets.toml` a workspace entry's `<Secrets/>` declares,
 # which holds the pair that reads it. `tui_server` is the surface a person
-# sits at, ie the coach's `coach.bsx`.
+# sits at, ie the coach's `coach.bsx`. `compile` compiles a workspace's entry
+# from its source before launching it, which a runtime without it refuses.
 cli = [
 	"beet/scene",
+	"beet/compile",
 	"beet/serde_plain",
 	"beet/style",
 	"beet/template",
@@ -28,11 +30,19 @@ cli = [
 	"beet/tui_server",
 ]
 
+# A sitting by voice natively: the coach's realtime connection on this
+# machine's microphone and speaker, `beet-eval --entry=coach.bsx coach/<claim> --voice`.
+# Needs what beet's `voice` needs to build.
+voice = ["cli", "beet/voice"]
+# The coach heard on beet's audio rig against the live provider, an ignored
+# test: `just test-rig`.
+rig = ["beet/voice_rig", "beet/rustls-tls"]
+
 [dependencies]
-# The `eval` worktree of beet, where this package's upstream work happens, the
+# The primary beet checkout, where this package's upstream work lands, the
 # facade rather than the individual crates so `#[action]`/`#[template]`
 # expansions (which emit `beet::` paths) resolve.
-beet = { path = "../worktrees/beet/eval/beet", default-features = false, features = [
+beet = { path = "../beet", default-features = false, features = [
 	"std",
 	"serde",
 	"json",
@@ -47,13 +57,14 @@ beet = { path = "../worktrees/beet/eval/beet", default-features = false, feature
 serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
-# `fs` for the tests that pin how a table lays out on disk, `scene`
-# for the loop's, which build the fixture's `iterate.bsx` as the binary builds
-# an entry
-beet = { path = "../worktrees/beet/eval/beet", default-features = false, features = [
+# `fs` for the tests that pin how a table lays out on disk, `scene` and
+# `compile` for the loop's, which compile and build the fixture's
+# `iterate.bsx` as the binary builds an entry
+beet = { path = "../beet", default-features = false, features = [
 	"testing",
 	"fs",
 	"scene",
+	"compile",
 ] }
 
 # the beet harness main is `beet::test_main!()` in `lib.rs`

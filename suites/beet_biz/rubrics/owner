@@ -132,6 +132,10 @@
           "level": 2
         },
         {
+          "eval": "structure.source-talk",
+          "level": 2
+        },
+        {
           "eval": "structure.suppliers-block",
           "level": 2
         },

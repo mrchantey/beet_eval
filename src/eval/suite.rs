@@ -231,7 +231,7 @@ mod test {
 	async fn one_blob_per_row_on_fs() {
 		let dir = TempDir::new().unwrap();
 		let store = BlobStore::new(FsStore::new((*dir).clone()))
-			.with_subdir(fwd_path!("suites/acme"));
+			.with_subfolder(fwd_path!("suites/acme"));
 		let evals = RowTable::<Eval>::new(store.clone());
 		evals.push(eval("product.origin")).await.unwrap();
 		evals.push(eval("market.competitors-named")).await.unwrap();

@@ -6,8 +6,9 @@ use beet::prelude::*;
 /// names of the url space it is a route of, `<verb>/<first target>`, ie
 /// `grade/product` or `build/acme_course/01-business-plan`, the role's route
 /// building a thread for that unit. Fails where the loop stops: on `done`,
-/// its break, and on `coach`, a sitting only a person can hold, saying which
-/// claim to sit down with.
+/// its break, on `coach`, a sitting only a person can hold, saying which
+/// claim to sit down with, and on the step it just took, unchanged: the unit
+/// changed nothing `eval/next` reads, so taking it again would only repeat it.
 ///
 /// ```bsx
 /// <Route path="iterate" {ThreadRoute{source:Document("templates/LoopThread.bsx")}}/>
@@ -78,6 +79,10 @@ impl NextUnit {
 	/// of the url space `caller` is a route of, spawned by the decision,
 	/// passing once it answers, failing where the loop stops.
 	async fn take(caller: &AsyncEntity, step: &NextStep) -> Result<Outcome> {
+		if Self::repeats(caller, step).await? {
+			info!("next: {}", Self::unchanged(step));
+			return Outcome::FAIL.xok();
+		}
 		let decision = Self::decide(caller, step).await?;
 		if let Some(stop) = Self::stop(step) {
 			info!("next: {stop}");
@@ -101,6 +106,38 @@ impl NextUnit {
 		}
 		debug!("{path}: {text}");
 		Outcome::PASS.xok()
+	}
+
+	/// Why the loop stops on `step` taken again unchanged: a document's
+	/// asks left open are the owner's, so a write names the document's
+	/// interview.
+	pub fn unchanged(step: &NextStep) -> String {
+		let decision = Self::decision(step);
+		match (&step.verb, step.targets.first()) {
+			(NextVerb::Write, Some(document)) => format!(
+				"`{decision}` again, and the last unit changed nothing it reads: \
+				 its open asks wait on the owner, in the sitting `interview/{document}`"
+			),
+			_ => format!(
+				"`{decision}` again, and the last unit changed nothing it reads: \
+				 stopping rather than repeating it"
+			),
+		}
+	}
+
+	/// Whether `step` is the one `caller` took last, unchanged, keeping it as
+	/// the last otherwise. A loop's turn is built per run, so this compares
+	/// within one run only.
+	async fn repeats(caller: &AsyncEntity, step: &NextStep) -> Result<bool> {
+		let step = step.clone();
+		caller
+			.with(move |mut entity| {
+				let repeats =
+					entity.get::<LastStep>().is_some_and(|last| last.0 == step);
+				entity.insert(LastStep(step));
+				repeats
+			})
+			.await
 	}
 
 	/// Append `step`'s decision to the thread `caller` runs in, by the actor
@@ -136,6 +173,10 @@ impl NextUnit {
 			.await?
 	}
 }
+
+/// The step a [`NextUnit`] took last, so a turn finding it unchanged stops.
+#[derive(Component)]
+struct LastStep(NextStep);
 
 #[cfg(test)]
 mod test {
@@ -193,6 +234,42 @@ mod test {
 			.await
 			.unwrap()
 			.xpect_eq(Outcome::FAIL);
+	}
+
+	/// A step unchanged by the unit it ran stops the loop rather than taking
+	/// it again: the first turn requests the unit, the second stops.
+	#[beet::test]
+	async fn an_unchanged_step_stops_the_loop() {
+		let mut world = (AsyncPlugin, RouterPlugin).into_world();
+		let router = world.spawn(Router).id();
+		let taken = std::sync::Arc::new(core::sync::atomic::AtomicU32::new(0));
+		let counter = taken.clone();
+		world.spawn((ChildOf(router), PathPartial::new("write"), children![(
+			PathPartial::new("market"),
+			Action::<Request, Response>::new_pure(
+				move |_: ActionContext<Request>| {
+					counter.fetch_add(1, core::sync::atomic::Ordering::SeqCst);
+					Response::ok().xok()
+				}
+			),
+		)]));
+		let repeat = world.spawn((ChildOf(router), Repeat::new())).id();
+		let next = step(NextVerb::Write, &["market"]);
+		world.spawn((
+			ChildOf(repeat),
+			Action::<(), Outcome>::new_async(
+				async move |cx: ActionContext| -> Result<Outcome> {
+					NextUnit::take(&cx.caller, &next).await
+				},
+			),
+		));
+		world
+			.entity_mut(repeat)
+			.call::<(), Outcome>(())
+			.await
+			.unwrap()
+			.xpect_eq(Outcome::FAIL);
+		taken.load(core::sync::atomic::Ordering::SeqCst).xpect_eq(1);
 	}
 
 	/// A verb with no route stops the loop with the router's not-found,

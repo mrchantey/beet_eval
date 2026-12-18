@@ -178,14 +178,14 @@ mod test {
 			.ok("eval/check --unused")
 			.await
 			.xpect_eq(
-				"19 evals (5 judged, 14 checked) in 3 suites, 21 citations, 0 uncited, 0 error(s)\n",
+				"20 evals (5 judged, 15 checked) in 3 suites, 22 citations, 0 uncited, 0 error(s)\n",
 			);
 	}
 
 	/// The fixture document suite's evals.
 	fn evals(fixture: &Fixture) -> RowTable<Eval> {
 		RowTable::<Eval>::new(
-			fixture.store.with_subdir(fwd_path!("suites/acme_biz")),
+			fixture.store.with_subfolder(fwd_path!("suites/acme_biz")),
 		)
 	}
 

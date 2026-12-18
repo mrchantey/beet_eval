@@ -18,7 +18,7 @@ pub async fn EvalBlocks(
 	let store = LoadedWorkspace::store_of(&cx.caller).await?;
 	let manifest = Workspace::read(&store).await?;
 	let mut documents = DocumentSet::load(
-		&store.with_subdir(manifest.docs.clone()),
+		&store.with_subfolder(manifest.docs.clone()),
 		manifest.docs,
 	)
 	.await?;

@@ -31,11 +31,34 @@ impl Outline {
 	/// checks on the shape of the set.
 	pub const NAMESPACE: &str = "structure";
 
+	/// Where `address` falls in reading order: its document's index, then
+	/// 0 for the document's lead and one past its section's index for a
+	/// section, `usize::MAX` for what the outline does not declare.
+	pub fn position(&self, address: &Address) -> (usize, usize) {
+		let Some((index, document)) = self
+			.documents
+			.iter()
+			.enumerate()
+			.find(|(_, document)| document.name == address.document_name())
+		else {
+			return (usize::MAX, usize::MAX);
+		};
+		let section = match address.section() {
+			None => 0,
+			Some(slug) => document
+				.sections
+				.iter()
+				.position(|section| Address::slug(&section.heading) == slug)
+				.map_or(usize::MAX, |position| position + 1),
+		};
+		(index, section)
+	}
+
 	/// The evals that restate the outline, in the `structure` namespace: for
 	/// each document `<document>-present` and `<document>-sections`, for each
-	/// block `<block>-block`, and over the set `frontmatter-complete` and
-	/// `summaries-present`. Each is binary and checked, and cites
-	/// [`source`](Self::source).
+	/// block `<block>-block`, and over the set `frontmatter-complete`,
+	/// `summaries-present` and `source-talk`. Each is binary and checked, and
+	/// cites [`source`](Self::source).
 	pub fn evals(&self) -> Result<Vec<Eval>> {
 		let names = self
 			.documents
@@ -108,6 +131,15 @@ impl Outline {
 				 title and its first section."
 					.into(),
 				CheckRef::new("summary", SummaryCheckParams {
+					documents: names.clone(),
+				}),
+			),
+			self.eval(
+				"source-talk",
+				"Every document speaks of the business, never of what its \
+				 sources hold or lack."
+					.into(),
+				CheckRef::new("source-talk", SourceTalkCheckParams {
 					documents: names,
 				}),
 			),
@@ -230,6 +262,7 @@ mod test {
 				"structure.price-list-block",
 				"structure.frontmatter-complete",
 				"structure.summaries-present",
+				"structure.source-talk",
 			]);
 		let params = |id: &str| {
 			evals

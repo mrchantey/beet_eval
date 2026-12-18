@@ -6,9 +6,14 @@ the thread, `coach/{claim}`, and its entry carries only that `claim`.
 
 Its seed is the coach's procedure, the actions table, the register and the
 claim held, and it asks a question a turn until the coach writes the claim's
-assignment, which ends it as a pass. A live workspace's template is this one
-with `{ModelStreamer{provider:OpenAi}}` for the coach and `{UserInput}` for
-the owner.
+assignment, which ends it as a pass. It runs typed or spoken, as the page's
+voice is off or on: the coach's `RealtimeStreamer` takes its turn on its
+connection while voice is on, `MockRealtime` scripting the provider with the
+calls and replies `MockPostStreamer` scripts typed, and the owner types
+either way. A live workspace's template is this one with
+`{(ModelStreamer{provider:OpenAi}, RealtimeStreamer{voice:"marin"})}` for the
+coach and `{UserInput}` for the owner. `CoachCall.bsx` is the same sitting as
+a call.
 -->
 <Thread {Sequence}>
 	<CreateActor id=1 name="System" kind="System">
@@ -23,27 +28,43 @@ the owner.
 			<Repeat>
 				<Sequence>
 					<RepeatWhileFunctionCallOutput>
-						<CreateActor id=7 name="Coach" kind="Agent" {MockPostStreamer{script:[
+						<CreateActor id=7 name="Coach" kind="Agent" {(MockPostStreamer{script:[
 							Call{tool:"eval/rows", arguments:{suite:"acme", table:"claims"}},
 							Call{tool:"eval/put", arguments:{row:{
 								id:"traders-return", claim:"Traders who try a stall come back the next weekend.",
-								block:"product#idea", evidence:0, stakes:"Fatal", status:"Open", test:"", sources:[],
+								blocks:["product#idea"], evidence:0, stakes:"Fatal", status:"Open", test:"", sources:[],
 							}}},
 							Call{tool:"write-text", arguments:{path:"docs/product.md", text:"Two traders paid for last weekend."}},
 							Call{tool:"write-text", arguments:{path:"../../../docs/brand.md", text:"escaped"}},
 							Text("Who paid, and how much?"),
 							Call{tool:"eval/put", arguments:{row:{
 								id:"per-weekend", claim:"Traders will pay per weekend rather than by the month.",
-								block:"product#pricing", evidence:2, stakes:"Fatal", status:"Testing",
+								blocks:["product#pricing"], evidence:2, stakes:"Fatal", status:"Testing",
 								test:"Ask three traders on Saturday to book the next weekend at $120.",
 								sources:["owner 2026-11-18"],
 							}}},
 							Text("Your assignment: ask three traders on Saturday to book the next weekend at $120."),
-						]}}>
+						]}, RealtimeStreamer, MockRealtime{script:[
+							Call{tool:"eval/rows", arguments:{suite:"acme", table:"claims"}, say:""},
+							Call{tool:"eval/put", arguments:{row:{
+								id:"traders-return", claim:"Traders who try a stall come back the next weekend.",
+								blocks:["product#idea"], evidence:0, stakes:"Fatal", status:"Open", test:"", sources:[],
+							}}, say:""},
+							Call{tool:"write-text", arguments:{path:"docs/product.md", text:"Two traders paid for last weekend."}, say:""},
+							Call{tool:"write-text", arguments:{path:"../../../docs/brand.md", text:"escaped"}, say:""},
+							Reply("Who paid, and how much?"),
+							Call{tool:"eval/put", arguments:{row:{
+								id:"per-weekend", claim:"Traders will pay per weekend rather than by the month.",
+								blocks:["product#pricing"], evidence:2, stakes:"Fatal", status:"Testing",
+								test:"Ask three traders on Saturday to book the next weekend at $120.",
+								sources:["owner 2026-11-18"],
+							}}, say:""},
+							Reply("Your assignment: ask three traders on Saturday to book the next weekend at $120."),
+						]})}>
 							<Router>
 								<RouteTool path="eval/rows"/>
 								<RouteTool path="eval/put" params="suite=acme&table=claims"/>
-								<Fragment {DirPath("suites/acme/assets")}><StoreToolset/></Fragment>
+								<Fragment {FolderPath("suites/acme/assets")}><StoreToolset/></Fragment>
 							</Router>
 						</CreateActor>
 					</RepeatWhileFunctionCallOutput>

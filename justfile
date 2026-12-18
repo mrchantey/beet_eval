@@ -33,3 +33,8 @@ fmt *args:
 # The native suite (the beet harness; pass `--snap` to update snapshots).
 test *args:
 	cargo test "$@"
+
+# The coach's sittings heard on beet's audio rig against the live provider,
+# small paid calls, its recordings under the beet worktree's `.agents/tmp/rig/voice/`.
+test-rig *args:
+	cargo test --lib --features rig "$@" -- --include-ignored --include '*sitting_rig*'

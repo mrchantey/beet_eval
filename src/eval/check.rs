@@ -96,7 +96,7 @@ impl CheckRef {
 				match trees.get(entity).ok().and_then(|tree| tree.find(&path)) {
 					Some(node) => node
 						.params
-						.refusal(request.params(), ParamsValidation::Complete),
+						.refusal(&request, ParamsValidation::Complete),
 					None => Some(format!(
 						"no route `check/{route}` decides this check"
 					)),

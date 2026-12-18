@@ -67,7 +67,7 @@ impl DocumentSet {
 		sources
 			.sort_by(|(left, _), (right, _)| left.as_str().cmp(right.as_str()));
 		let mut world =
-			(TemplatePlugin, DocumentPlugin, OoxmlPlugin).into_world();
+			(TemplatePlugin, RecordPlugin, OoxmlPlugin).into_world();
 		// the frontmatter read as a `DocMeta`, without building the document
 		let meta_parsers = DocParsers::of(&world)
 			.with_metadata_type(TypeName::of::<DocMeta>().short());
@@ -356,7 +356,11 @@ TODO(ask decision: playful or plain?) and TODO(ask fact: who reads it)
 				.map(|ask| (ask.kind, ask.text.clone(), ask.line))
 				.collect::<Vec<_>>()
 				.xpect_eq(vec![
-					(AskKind::Fact, "the tagline's reasoning.".to_string(), 15),
+					(
+						AskKind::Unsorted,
+						"the tagline's reasoning.".to_string(),
+						15,
+					),
 					(AskKind::Decision, "playful or plain?".into(), 24),
 					(AskKind::Fact, "who reads it".into(), 24),
 				]);

@@ -191,7 +191,7 @@ mod test {
 			.await
 			.xpect_eq("graded product.alternatives-considered at product#idea by a grader: 2\n");
 		let grade = RowTable::<Grade>::new(
-			fixture.store.with_subdir(fwd_path!("results")),
+			fixture.store.with_subfolder(fwd_path!("results")),
 		)
 		.get("product.alternatives-considered")
 		.await

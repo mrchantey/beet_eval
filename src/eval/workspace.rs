@@ -114,7 +114,7 @@ impl LoadedWorkspace {
 		let mut problems = Vec::new();
 		for source in &manifest.suites {
 			let suite_store = match source {
-				SuiteSource::Local(path) => store.with_subdir(path.clone()),
+				SuiteSource::Local(path) => store.with_subfolder(path.clone()),
 				SuiteSource::Store(uri) => match BlobStore::from_uri(uri) {
 					Ok(suite_store) => suite_store,
 					Err(err) => {
@@ -210,17 +210,17 @@ impl LoadedWorkspace {
 
 	/// The documents directory.
 	pub fn docs(&self) -> BlobStore {
-		self.store.with_subdir(self.manifest.docs.clone())
+		self.store.with_subfolder(self.manifest.docs.clone())
 	}
 
 	/// The results directory.
 	pub fn results(&self) -> BlobStore {
-		self.store.with_subdir(self.manifest.results.clone())
+		self.store.with_subfolder(self.manifest.results.clone())
 	}
 
 	/// The build directory.
 	pub fn dist(&self) -> BlobStore {
-		self.store.with_subdir(self.manifest.dist.clone())
+		self.store.with_subfolder(self.manifest.dist.clone())
 	}
 
 	/// The suite named `name`.

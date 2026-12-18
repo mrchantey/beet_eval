@@ -6,8 +6,9 @@ use beet::prelude::*;
 /// This crate's types: the rows of every table, the typed documents of every
 /// suite and workspace, the check kinds with their params, the verbs, the
 /// `<CheckRoutes/>` and `<EvalRoutes/>` mounting them, `<EvalToolset/>`
-/// mounting them as an agent's tools, and the loop's `<NextUnit/>` and
-/// `<RoleSeed/>`, over beet's thread types.
+/// mounting them as an agent's tools, the loop's `<NextUnit/>` and
+/// `<RoleSeed/>`, and a coach sitting's `<HoldClaim/>` and its ends, over
+/// beet's thread types.
 #[derive(Default)]
 pub struct EvalPlugin;
 
@@ -44,6 +45,7 @@ impl Plugin for EvalPlugin {
 			.register_type::<H1CheckParams>()
 			.register_type::<TaglineCheckParams>()
 			.register_type::<SummaryCheckParams>()
+			.register_type::<SourceTalkCheckParams>()
 			.register_type::<AgreesCheckParams>()
 			.register_type::<AsksCheckParams>()
 			.register_type::<SectionsCheckParams>()
@@ -53,6 +55,7 @@ impl Plugin for EvalPlugin {
 			.register_type::<H1Check>()
 			.register_type::<TaglineCheck>()
 			.register_type::<SummaryCheck>()
+			.register_type::<SourceTalkCheck>()
 			.register_type::<AgreesCheck>()
 			.register_type::<AsksCheck>()
 			.register_type::<SectionsCheck>()
@@ -76,7 +79,9 @@ impl Plugin for EvalPlugin {
 			.register_type::<EvalDrop>()
 			.register_type::<NextUnit>()
 			.register_type::<HoldClaim>()
-			.register_type::<AssignmentWritten>();
+			.register_type::<AssignmentWritten>()
+			.register_type::<AssignmentGiven>()
+			.add_systems(PostUpdate, hear_replies);
 		app.install_types::<(
 			ThreadPlugin,
 			CheckRoutes,

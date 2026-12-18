@@ -170,6 +170,7 @@ mod test {
 			"check/h1 --document=brand",
 			"check/tagline --document=index",
 			"check/summary --documents=brand",
+			"check/source-talk --documents=brand",
 			"check/agrees --document=index --part=title --section=brand#name-and-tagline",
 			"check/asks",
 			"check/sections --document=brand --headings=Voice",
@@ -186,15 +187,24 @@ mod test {
 			reached.push(route.entity);
 			// a route's own flags, its path's captures and the render flags
 			// every report verb inherits from its answer aside
-			let inherited = ParamMeta::of::<RenderParams>();
+			let inherited = ParamContract::of::<RenderParams>().unwrap();
 			for param in route.params.own().filter(|param| {
-				!inherited.contains(param)
+				!inherited
+					.fields()
+					.iter()
+					.any(|field| field.key() == param.key())
 					&& !route.path.iter().any(|segment| {
-						!segment.is_static() && segment.name() == param.name()
+						!segment.is_static()
+							&& field_name_ext::same_key(
+								param.key(),
+								segment.name(),
+							)
 					})
 			}) {
-				if !request.has_param(param.name()) {
-					panic!("`{command}` leaves out `--{}`", param.name());
+				if !request.params().iter().any(|entry| {
+					field_name_ext::same_key(param.key(), &entry.key)
+				}) {
+					panic!("`{command}` leaves out `--{}`", param.flag());
 				}
 			}
 			for accept in ["text/markdown", "application/json"] {

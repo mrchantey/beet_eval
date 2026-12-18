@@ -27,7 +27,7 @@ sittings: the first's build is refused, the answers awaiting review.
 			Text("1. The name cell holds Acme Stalls."),
 		]}}>
 			<Router>
-				<Fragment {DirPath("dist")}><StoreToolset/></Fragment>
+				<Fragment {FolderPath("dist")}><StoreToolset/></Fragment>
 				<EvalToolset/>
 			</Router>
 		</CreateActor>

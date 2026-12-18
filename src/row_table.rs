@@ -53,7 +53,7 @@ impl<T: TableStoreRow> RowTable<T> {
 	/// absent table is empty.
 	pub async fn all(&self) -> Result<(Vec<T>, Vec<String>)> {
 		let table = T::table_name();
-		let scoped = self.store.with_subdir(FwdPath::new(table.as_str())?);
+		let scoped = self.store.with_subfolder(FwdPath::new(table.as_str())?);
 		if !scoped.store_exists().await.unwrap_or(false) {
 			return (Vec::new(), Vec::new()).xok();
 		}

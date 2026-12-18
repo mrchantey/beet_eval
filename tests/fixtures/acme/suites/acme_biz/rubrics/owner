@@ -44,6 +44,10 @@
           "level": 2
         },
         {
+          "eval": "structure.source-talk",
+          "level": 2
+        },
+        {
           "eval": "structure.index-titled",
           "level": 2
         },

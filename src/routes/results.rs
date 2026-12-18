@@ -41,7 +41,7 @@ mod test {
 			.ok("eval/results")
 			.await
 			.xpect_starts_with(
-				"# Results\n\n13 of 14 checks pass; no grades; 2 rubrics read; results/summary.json written.\n",
+				"# Results\n\n14 of 15 checks pass; no grades; 2 rubrics read; results/summary.json written.\n",
 			);
 		let summary = stored_ext::read::<Results>(
 			&fixture.store,
@@ -57,7 +57,7 @@ mod test {
 			.detail
 			.clone()
 			.xpect_eq(
-				"2 open (1 fact, 1 decision): docs/brand.md:17, docs/product.md:17",
+				"2 open (1 fact, 1 decision, 0 unsorted): docs/brand.md:17, docs/product.md:17",
 			);
 		summary.rubrics[0].id.to_string().xpect_eq("acme_biz/owner");
 		fixture

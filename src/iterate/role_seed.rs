@@ -53,6 +53,41 @@ mod test {
 	/// The builder's threads about the course's business plan.
 	const BUILDER: &str = "builder/acme_course/01-business-plan";
 
+	/// Every seed this package ships fills from a request carrying the params
+	/// its routes give, so a literal brace in a procedure, ie an example
+	/// row, is spelled `{{` and never stops a run at its first sitting.
+	#[beet::test]
+	async fn every_seed_fills() {
+		let entry = ThreadEntry::parse(
+			Request::get("seed?document=market&claim=buyers-pay")
+				.into_parts()
+				.0,
+		)
+		.unwrap();
+		for suite in ["suites/beet_biz", "tests/fixtures/acme/suites/acme_biz"]
+		{
+			let store = BlobStore::new(FsStore::new(
+				AbsPath::new_manifest_rel(suite).unwrap(),
+			));
+			let seeds = store
+				.list()
+				.await
+				.unwrap()
+				.into_iter()
+				.filter(|path| path.to_string().starts_with("seeds/"))
+				.collect::<Vec<_>>();
+			seeds.is_empty().xpect_false();
+			for path in seeds {
+				let text =
+					String::from_utf8(store.get(&path).await.unwrap().to_vec())
+						.unwrap();
+				if let Err(err) = entry.fill(&text) {
+					panic!("{suite}/{path} does not fill: {err}");
+				}
+			}
+		}
+	}
+
 	/// The texts of every sitting persisted under `dir` in `store`.
 	async fn sittings(store: &BlobStore, dir: &str) -> Vec<Vec<String>> {
 		Fixture::sittings(store, dir).await
@@ -121,7 +156,7 @@ mod test {
 			.await
 			.xpect_contains("We charge per weekend");
 		let grades =
-			RowTable::<Grade>::new(store.with_subdir(fwd_path!("results")));
+			RowTable::<Grade>::new(store.with_subfolder(fwd_path!("results")));
 		grades
 			.get("product.origin")
 			.await

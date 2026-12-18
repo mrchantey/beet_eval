@@ -6,7 +6,7 @@ use beet::prelude::*;
 /// as the table's type and keeps the law `eval/check` holds every row to: an
 /// eval's prose, levels, anchors and check params, an id no other suite
 /// defines, a rubric's citations of known evals at levels they reach, a coach
-/// action's served sections and a claim's slug and block. How a person or an
+/// action's served sections and a claim's slug and blocks. How a person or an
 /// agent adds or changes an eval, a rubric, a render spec, a coach action or
 /// a claim. The row is given inline with `--row`, its JSON text, which an
 /// agent's `<RouteTool>` call sends from the object it passes, or drafted into
@@ -47,60 +47,83 @@ pub async fn EvalPut(
 		_ => bevybail!("give the row with exactly one of `--row` and `--from`"),
 	};
 	let outline = workspace.outline().ok();
-	let problems = match table {
-		SuiteTable::Evals => {
-			let eval = row.into_serde::<Eval>()?;
-			let mut problems = Laws::eval_row(&cx.caller, &eval, outline).await;
-			if let Some(other) = workspace
-				.eval(&eval.id)
-				.filter(|existing| existing.suite != loaded.manifest.name)
-			{
-				problems.push(format!(
-					"{} is already defined in {}",
-					eval.id, other.suite
-				));
+	let problems = 'put: {
+		match table {
+			SuiteTable::Evals => {
+				let eval = match Put::parse::<Eval>(row, table) {
+					Ok(eval) => eval,
+					Err(refused) => break 'put refused,
+				};
+				let mut problems =
+					Laws::eval_row(&cx.caller, &eval, outline).await;
+				if let Some(other) = workspace
+					.eval(&eval.id)
+					.filter(|existing| existing.suite != loaded.manifest.name)
+				{
+					problems.push(format!(
+						"{} is already defined in {}",
+						eval.id, other.suite
+					));
+				}
+				Put::finish(
+					problems,
+					RowTable::<Eval>::new(store.clone()).push(eval),
+				)
+				.await?
 			}
-			Put::finish(
-				problems,
-				RowTable::<Eval>::new(store.clone()).push(eval),
-			)
-			.await?
-		}
-		SuiteTable::Rubrics => {
-			let rubric = row.into_serde::<Rubric>()?;
-			let problems = Laws::rubric(&workspace, &rubric);
-			Put::finish(
-				problems,
-				RowTable::<Rubric>::new(store.clone()).push(rubric),
-			)
-			.await?
-		}
-		SuiteTable::Render => {
-			let spec = row.into_serde::<RenderSpec>()?;
-			let problems = Laws::prose(&spec);
-			Put::finish(
-				problems,
-				RowTable::<RenderSpec>::new(store.clone()).push(spec),
-			)
-			.await?
-		}
-		SuiteTable::Actions => {
-			let action = row.into_serde::<CoachAction>()?;
-			let problems = Laws::action(&action, outline);
-			Put::finish(
-				problems,
-				RowTable::<CoachAction>::new(store.clone()).push(action),
-			)
-			.await?
-		}
-		SuiteTable::Claims => {
-			let claim = row.into_serde::<Claim>()?;
-			let problems = Laws::claim(&claim, outline);
-			Put::finish(
-				problems,
-				RowTable::<Claim>::new(store.clone()).push(claim),
-			)
-			.await?
+			SuiteTable::Rubrics => {
+				let rubric = match Put::parse::<Rubric>(row, table) {
+					Ok(rubric) => rubric,
+					Err(refused) => break 'put refused,
+				};
+				let problems = Laws::rubric(&workspace, &rubric);
+				Put::finish(
+					problems,
+					RowTable::<Rubric>::new(store.clone()).push(rubric),
+				)
+				.await?
+			}
+			SuiteTable::Render => {
+				let spec = match Put::parse::<RenderSpec>(row, table) {
+					Ok(spec) => spec,
+					Err(refused) => break 'put refused,
+				};
+				let problems = Laws::prose(&spec);
+				Put::finish(
+					problems,
+					RowTable::<RenderSpec>::new(store.clone()).push(spec),
+				)
+				.await?
+			}
+			SuiteTable::Actions => {
+				let action = match Put::parse::<CoachAction>(row, table) {
+					Ok(action) => action,
+					Err(refused) => break 'put refused,
+				};
+				let problems = Laws::action(&action, outline);
+				Put::finish(
+					problems,
+					RowTable::<CoachAction>::new(store.clone()).push(action),
+				)
+				.await?
+			}
+			SuiteTable::Claims => {
+				let claim = match Put::parse::<Claim>(row, table) {
+					Ok(claim) => claim,
+					Err(refused) => break 'put refused,
+				};
+				let claims = RowTable::<Claim>::new(store.clone());
+				let mut problems = Laws::claim(&claim, outline);
+				if !claims.exists(&claim.id).await? {
+					let held = claims.all().await?.0.len();
+					if held >= Claim::REGISTER_LIMIT {
+						problems.push(format!(
+							"the register holds {held} claims, its limit: add the section to the `blocks` of the claim it rests on, or merge two claims one conversation would test"
+						));
+					}
+				}
+				Put::finish(problems, claims.push(claim)).await?
+			}
 		}
 	};
 	match problems.is_empty() {
@@ -114,6 +137,16 @@ pub async fn EvalPut(
 struct Put;
 
 impl Put {
+	/// `row` as `T`, or the one problem a row of another shape is, naming
+	/// what failed so a caller fixes the row rather than guessing.
+	fn parse<T: serde::de::DeserializeOwned>(
+		row: Value,
+		table: SuiteTable,
+	) -> Result<T, Vec<String>> {
+		row.into_serde::<T>()
+			.map_err(|err| vec![format!("the row is no {table} row: {err}")])
+	}
+
 	async fn finish(
 		problems: Vec<String>,
 		write: impl Future<Output = Result>,
@@ -157,7 +190,7 @@ mod test {
 		fixture
 			.ok("eval/check")
 			.await
-			.xpect_starts_with("20 evals (6 judged, 14 checked)");
+			.xpect_starts_with("21 evals (6 judged, 15 checked)");
 	}
 
 	/// A row drafted into the workspace store is put by its path.
@@ -189,7 +222,7 @@ mod test {
 	}
 
 	/// A claim put as an agent's tool call puts it, its row JSON text, is
-	/// held to the claim law: a slug id, one sentence, and a block the outline
+	/// held to the claim law: a slug id, one sentence, and blocks the outline
 	/// declares; a claim the law refuses is never written, and `eval/drop`
 	/// retires one.
 	#[beet::test]
@@ -200,7 +233,7 @@ mod test {
 				"row",
 				&format!(
 					r#"{{"id":"{id}","claim":"Traders pay per weekend.",
-						"block":"{block}","evidence":{evidence},"stakes":"Fatal",
+						"blocks":["{block}"],"evidence":{evidence},"stakes":"Fatal",
 						"status":"Open","test":"","sources":[]}}"#
 				),
 			)
@@ -220,11 +253,44 @@ mod test {
 			fixture.answer(put("too-sure", "product#pricing", 4)).await;
 		ok.xpect_false();
 		text.xpect_contains("evidence 4 is not 0 to 3");
+		// a row of another shape is refused naming what it lacks
+		let response = fixture
+			.exchange(
+				Fixture::request("eval/put --suite=acme --table=claims")
+					.with_param("row", r#"{"slug":"per-weekend"}"#),
+			)
+			.await;
+		response
+			.status()
+			.xpect_eq(StatusCode::UNPROCESSABLE_CONTENT);
+		response
+			.text()
+			.await
+			.unwrap()
+			.xpect_contains("the row is no claims row")
+			.xpect_contains("missing field `id`");
 		fixture
 			.ok("eval/rows --suite=acme --table=claims")
 			.await
 			.xpect_contains("1 row")
 			.xpect_contains("### per-weekend");
+		// a full register refuses a new claim and still takes a held one back
+		for index in 1..Claim::REGISTER_LIMIT {
+			fixture
+				.answer(put(&format!("claim-{index}"), "product#pricing", 0))
+				.await
+				.0
+				.xpect_true();
+		}
+		let (ok, text) =
+			fixture.answer(put("one-more", "product#pricing", 0)).await;
+		ok.xpect_false();
+		text.xpect_contains("the register holds 12 claims, its limit");
+		fixture
+			.answer(put("per-weekend", "product#pricing", 2))
+			.await
+			.0
+			.xpect_true();
 		fixture
 			.ok("eval/drop --suite=acme --table=claims --key=per-weekend")
 			.await

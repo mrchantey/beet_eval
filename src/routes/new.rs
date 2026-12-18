@@ -87,8 +87,8 @@ pub async fn EvalNew(
 			.collect::<Vec<_>>();
 		// the document's metadata leads its render as its frontmatter
 		let meta = DocMeta {
-			created: Some(today),
-			updated: Some(today),
+			created: Some(today.into()),
+			updated: Some(today.into()),
 			authors: vec![author.clone()],
 			..default()
 		};
@@ -188,7 +188,7 @@ mod test {
 			.xpect_contains("not empty");
 		for path in fixture
 			.store
-			.with_subdir(fwd_path!("docs"))
+			.with_subfolder(fwd_path!("docs"))
 			.list()
 			.await
 			.unwrap()
@@ -219,7 +219,7 @@ mod test {
 		fixture
 			.ok("eval/results")
 			.await
-			.xpect_contains("12 of 14 checks pass.")
+			.xpect_contains("13 of 15 checks pass.")
 			.xpect_contains("| `structure.index-name-agreed` | fail |");
 	}
 }

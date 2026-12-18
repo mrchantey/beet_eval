@@ -3,6 +3,11 @@ use beet::prelude::*;
 
 /// One thing the subject's plan rests on that might be false: a row of the
 /// workspace suite's `claims` register, keyed on its id.
+///
+/// A register holds the plan's riskiest assumptions, few and each resting
+/// under several sections, never one per decision: the customer a market
+/// section names is the same claim the index's canvas and the finance
+/// forecast rest on, so one sitting answers all three.
 #[derive(Debug, Clone, PartialEq, Reflect, Serialize, Deserialize)]
 pub struct Claim {
 	/// A slug unique in the register, ie `buyers-pay-monthly`, one path
@@ -10,39 +15,61 @@ pub struct Claim {
 	pub id: SmolStr,
 	/// The claim, one sentence that could turn out false.
 	pub claim: String,
-	/// The section of the documents that rests on it.
-	pub block: Address,
+	/// The sections of the documents that rest on it, the one it chiefly
+	/// concerns first.
+	pub blocks: Vec<Address>,
 	/// How far it has been tested, the [`Evidence`] ladder.
 	pub evidence: Evidence,
 	/// What it costs the plan if the claim is false.
 	pub stakes: Stakes,
 	/// The cheapest test that would move its evidence, which the sitting that
-	/// picked the claim assigns.
+	/// picked the claim assigns, empty when absent.
+	#[serde(default)]
 	pub test: String,
 	/// Where it stands.
 	pub status: ClaimStatus,
-	/// Where the evidence came from.
+	/// Where the evidence came from, empty when absent.
+	#[serde(default)]
 	pub sources: Vec<SourceTag>,
 }
 
 impl Claim {
+	/// The most claims a register holds: `eval/put` refuses a new one beyond
+	/// it, so a decision with no claim of its own joins the one it rests on.
+	pub const REGISTER_LIMIT: usize = 12;
+
 	/// The claim a sitting is held on: of those still in question, open or
 	/// testing, the highest stakes, then the least evidence, then an open
-	/// one before one already testing, then by id so the pick is stable.
+	/// one before one already testing, then the one resting earliest in
+	/// `outline`'s reading order, so the root of the plan, its customer,
+	/// comes before what rests on it, then by id so the pick is stable.
 	pub fn pick<'a>(
 		claims: impl IntoIterator<Item = &'a Claim>,
+		outline: Option<&Outline>,
 	) -> Option<&'a Claim> {
+		let key = |claim: &'a Claim| {
+			(
+				claim.stakes,
+				claim.evidence,
+				claim.status,
+				outline.map(|outline| claim.position(outline)),
+				&claim.id,
+			)
+		};
 		claims
 			.into_iter()
 			.filter(|claim| claim.status.in_question())
-			.min_by(|left, right| {
-				(left.stakes, left.evidence, left.status, &left.id).cmp(&(
-					right.stakes,
-					right.evidence,
-					right.status,
-					&right.id,
-				))
-			})
+			.min_by(|left, right| key(left).cmp(&key(right)))
+	}
+
+	/// The earliest of its blocks in `outline`'s reading order
+	/// ([`Outline::position`]).
+	pub fn position(&self, outline: &Outline) -> (usize, usize) {
+		self.blocks
+			.iter()
+			.map(|block| outline.position(block))
+			.min()
+			.unwrap_or((usize::MAX, usize::MAX))
 	}
 
 	/// Whether a sitting is due on it: fatal, with evidence no more than
@@ -51,11 +78,12 @@ impl Claim {
 		self.stakes == Stakes::Fatal && self.evidence <= Evidence::HEARD
 	}
 
-	/// Whether it rests in the section of `document` with the slug
-	/// `section`, or in the document itself when `section` is absent.
+	/// Whether one of its blocks is the section of `document` with the slug
+	/// `section`, or the document itself when `section` is absent.
 	pub fn rests_in(&self, document: &str, section: Option<&str>) -> bool {
-		self.block.document_name() == document
-			&& self.block.section() == section
+		self.blocks.iter().any(|block| {
+			block.document_name() == document && block.section() == section
+		})
 	}
 
 	/// Whether `id` is a claim id: a slug of lowercase letters, digits and
@@ -229,7 +257,7 @@ mod test {
 		Claim {
 			id: id.into(),
 			claim: "A claim.".into(),
-			block: Address::parse("product#pricing").unwrap(),
+			blocks: vec![Address::parse("product#pricing").unwrap()],
 			evidence: Evidence::new(evidence).unwrap(),
 			stakes,
 			test: String::new(),
@@ -243,7 +271,7 @@ mod test {
 	#[beet::test]
 	fn picks_by_stakes_then_evidence_then_open() {
 		let pick = |claims: &[Claim]| {
-			Claim::pick(claims.iter()).map(|claim| claim.id.to_string())
+			Claim::pick(claims.iter(), None).map(|claim| claim.id.to_string())
 		};
 		pick(&[
 			claim("minor", Stakes::Minor, 0, ClaimStatus::Open),
@@ -262,6 +290,51 @@ mod test {
 		.xpect_eq(Some("open".into()));
 		pick(&[claim("held", Stakes::Fatal, 0, ClaimStatus::Held)])
 			.xpect_none();
+	}
+
+	/// Among equals, the claim resting earliest in the outline's reading
+	/// order, the root of the plan, before what rests on it.
+	#[beet::test]
+	fn picks_the_root_of_the_plan_first() {
+		let section = |heading: &str| SectionSpec {
+			heading: heading.into(),
+			holds: "What it holds.".into(),
+		};
+		let outline = Outline {
+			source: SourceTag::parse("acme:outline").unwrap(),
+			documents: vec![
+				DocumentSpec {
+					name: "index".into(),
+					summary: "A summary.".into(),
+					sections: vec![section("Canvas")],
+				},
+				DocumentSpec {
+					name: "product".into(),
+					summary: "A summary.".into(),
+					sections: vec![section("Idea"), section("Pricing")],
+				},
+			],
+			blocks: Vec::new(),
+			history: Vec::new(),
+		};
+		let mut activities =
+			claim("activities", Stakes::Fatal, 0, ClaimStatus::Open);
+		activities.blocks = vec![Address::parse("product#pricing").unwrap()];
+		let mut customer =
+			claim("customer", Stakes::Fatal, 0, ClaimStatus::Open);
+		customer.blocks = vec![
+			Address::parse("product#idea").unwrap(),
+			Address::parse("index#canvas").unwrap(),
+		];
+		let claims = [activities, customer];
+		Claim::pick(claims.iter(), Some(&outline))
+			.unwrap()
+			.id
+			.xpect_eq("customer");
+		Claim::pick(claims.iter(), None)
+			.unwrap()
+			.id
+			.xpect_eq("activities");
 	}
 
 	/// Evidence is 0 to 3 in its stored form too.

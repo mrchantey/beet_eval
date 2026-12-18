@@ -3,29 +3,36 @@ The acme workspace's coach: a person's sitting on one claim of the register,
 a held thread entered by its url, the coach scripted under the mock provider:
 
     just cli --entry=<a copy of this directory>/coach.bsx coach/<claim id>
+    just cli --entry=<a copy of this directory>/coach.bsx coach/<claim id> --voice
+    just cli --entry=<a copy of this directory>/coach.bsx coach/<claim id>/call --voice
     ssh -t <host> /coach/<claim id>   # under `--server=tui,ssh`
 
 `coach/:claim` is a page each surface builds its own of (`{PrefabPage}`),
-whose `<Thread {PageWindow}>` is a window onto the claim's thread, mounted
-`coach/{claim}` and stored under the workspace suite's `assets/threads`, so
-each claim's sittings continue one thread about it. The route holds the
-sitting's behavior, `templates/CoachSitting.bsx` (`{HoldThread}`): it starts
-when the first person opens the url, two people on one claim sit in one
-sitting each with their own composer, and it stops a linger after the last
-of them leaves, starting again, its coach joining again, on the next visit.
-The sitting ends as a pass once the coach writes the claim's assignment, the
-transcript left on the surface.
+`templates/SittingPage.bsx`, whose `<Thread {PageWindow}>` is a window onto
+the claim's thread, mounted `coach/{claim}` and stored under the workspace
+suite's `assets/threads`, so each claim's sittings continue one thread about
+it. The route holds the sitting's behavior, `templates/CoachSitting.bsx`
+(`{HoldThread}`): it starts when the first person opens the url, two people
+on one claim sit in one sitting each with their own composer, and it stops a
+linger after the last of them leaves, starting again, its coach joining
+again, on the next visit. The sitting ends as a pass once the coach writes
+the claim's assignment, the transcript left on the surface.
+
+A sitting is typed or spoken: the page's voice bar beside its composer turns
+voice on and off, as does the url's `voice` param. `coach/:claim/call` holds
+the same sitting as a call, `templates/CoachCall.bsx`, both speaking at once
+and the coach yielding as it chooses, on the same thread. A call's coach
+holds its turn spoken or not at all, so it opens with the `voice` param.
 -->
 <CallOnReady {(TuiServer, SweepDescendants)}>
-<Router {(Layout(Template("AppShell")), RequestLogger, HelpHandler, JsonTableStore{path:"suites/acme/assets/threads"})}>
+<Router {(Layout(Template("PageShell")), RequestLogger, HelpHandler, JsonTableStore{path:"suites/acme/assets/threads"})}>
 	<Route path="eval"><EvalRoutes/></Route>
 	<Route path="check"><CheckRoutes/></Route>
 	<Route path="coach/:claim" {(PrefabPage, MountThreadStore{path:"coach/{claim}"}, HoldThread{source:Document("templates/CoachSitting.bsx")})}>
-		<template>
-			<Thread bx:ref="sitting" {PageWindow}/>
-			<ThreadView {OfThread($sitting)}/>
-			<CreatePostForm {OfThread($sitting)}/>
-		</template>
+		<template><Instance document="templates/SittingPage.bsx"/></template>
+	</Route>
+	<Route path="coach/:claim/call" {(PrefabPage, MountThreadStore{path:"coach/{claim}"}, HoldThread{source:Document("templates/CoachCall.bsx")})}>
+		<template><Instance document="templates/SittingPage.bsx"/></template>
 	</Route>
 </Router>
 </CallOnReady>

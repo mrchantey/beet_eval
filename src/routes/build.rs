@@ -42,7 +42,7 @@ pub async fn EvalBuild(
 	let output =
 		FwdPath::new(reference.suite())?.try_join(spec.output.as_str())?;
 	let parts_dir = FormBuild::parts_dir(&reference)?;
-	let parts = dist.with_subdir(parts_dir.clone());
+	let parts = dist.with_subfolder(parts_dir.clone());
 	let blank = suite.store.blob(spec.form.clone()).get_media().await?;
 	let mut log = Vec::new();
 	if fresh || !FormBuild::is_unpacked(&parts).await? {

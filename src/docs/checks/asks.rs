@@ -28,15 +28,16 @@ impl AsksCheckParams {
 			false => "",
 		};
 		positions.truncate(Self::SHOWN);
-		let decisions = asks
-			.iter()
-			.filter(|(_, ask)| ask.kind == AskKind::Decision)
-			.count();
+		let count = |kind: AskKind| {
+			asks.iter().filter(|(_, ask)| ask.kind == kind).count()
+		};
 		CheckVerdict::fail(
 			format!(
-				"{} open ({} fact, {decisions} decision): {}{more}",
+				"{} open ({} fact, {} decision, {} unsorted): {}{more}",
 				asks.len(),
-				asks.len() - decisions,
+				count(AskKind::Fact),
+				count(AskKind::Decision),
+				count(AskKind::Unsorted),
 				positions.join(", ")
 			),
 			Vec::<SmolStr>::new(),
@@ -45,8 +46,7 @@ impl AsksCheckParams {
 }
 
 /// `check/asks`: passes when no ask is open anywhere under the documents
-/// directory, and lists where the open ones are, the facts and the decisions
-/// counted apart.
+/// directory, and lists where the open ones are, each kind counted apart.
 #[action(route = "asks")]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]

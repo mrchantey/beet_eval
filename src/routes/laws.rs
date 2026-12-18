@@ -58,7 +58,8 @@ impl Laws {
 		problems
 	}
 
-	/// A claim's prose, its id one slug and the block it rests in.
+	/// A claim's prose, its id one slug and the blocks it rests in, at least
+	/// one.
 	pub fn claim(claim: &Claim, outline: Option<&Outline>) -> Vec<String> {
 		let mut problems = Self::prose(claim);
 		if !Claim::is_id(&claim.id) {
@@ -73,10 +74,15 @@ impl Laws {
 					.into(),
 			);
 		}
-		if let Some(outline) = outline
-			&& let Some(problem) = Self::address(outline, &claim.block)
-		{
-			problems.push(format!("block {}: {problem}", claim.block));
+		if claim.blocks.is_empty() {
+			problems.push("the claim must rest in at least one block".into());
+		}
+		for block in outline.iter().flat_map(|outline| {
+			claim.blocks.iter().filter_map(|block| {
+				Self::address(outline, block).map(|problem| (block, problem))
+			})
+		}) {
+			problems.push(format!("block {}: {}", block.0, block.1));
 		}
 		problems
 	}

@@ -35,7 +35,7 @@ pub struct ProseQuery<'w, 's> {
 	sources: SourceQuery<'w, 's>,
 	parents: Query<'w, 's, &'static ChildOf>,
 	metas: Query<'w, 's, &'static DocMeta>,
-	attributes: AttributeQuery<'w, 's>,
+	elements: ElementQuery<'w, 's>,
 	text: DocumentText<'w, 's>,
 }
 
@@ -155,9 +155,12 @@ impl ProseQuery<'_, '_> {
 					.map(ChildOf::parent)
 					.filter(|pre| self.tag(*pre) == Some("pre"))?;
 				let info = self
-					.attributes
-					.find(code, "data-info")
-					.map(|(_, value)| value.to_string())?;
+					.elements
+					.get(code)
+					.ok()?
+					.attribute("data-info")?
+					.value
+					.to_string();
 				let (format, name) = DataBlock::parse_info(&info)?;
 				let text = self.text.text(code);
 				let text = text.strip_suffix('\n').unwrap_or(&text).to_string();
@@ -192,6 +195,25 @@ impl ProseQuery<'_, '_> {
 			}
 		}
 		asks
+	}
+
+	/// The lines of the document's paragraphs holding a sentence that speaks
+	/// of its sources ([`SourceTalkCheckParams::speaks_of_sources`]).
+	pub fn source_talk(&self, root: Entity) -> Vec<u32> {
+		let mut lines = Vec::new();
+		for block in self.paragraphs(root) {
+			let start = self.line(root, block);
+			for (offset, line) in self.text.text(block).split('\n').enumerate()
+			{
+				if line
+					.split_inclusive(". ")
+					.any(SourceTalkCheckParams::speaks_of_sources)
+				{
+					lines.push(start + offset as u32);
+				}
+			}
+		}
+		lines
 	}
 
 	/// The words a reader reads in `entity`, trimmed.

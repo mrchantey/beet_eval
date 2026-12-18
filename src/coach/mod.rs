@@ -16,9 +16,15 @@
 //! coach asks one question per turn, gives a decision no default, keeps the
 //! register through `eval/put`, and ends with one assignment written to the
 //! claim's test, which [`AssignmentWritten`] sees and ends the sitting on.
+//! A sitting is typed or spoken, its page's voice bar or the url's `voice`
+//! param turning voice on, and `coach/<claim id>/call` holds it as a call,
+//! both speaking at once, which [`AssignmentGiven`] ends once the
+//! assignment is written and said.
 mod assignment_written;
 mod claim;
 mod coach_action;
+#[cfg(all(test, feature = "rig"))]
+mod sitting_rig;
 pub use assignment_written::*;
 pub use claim::*;
 pub use coach_action::*;

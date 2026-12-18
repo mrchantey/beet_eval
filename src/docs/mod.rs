@@ -56,7 +56,7 @@
 //! 6. **Asks**: an open question for the owner sits inline where its answer
 //!    belongs and nowhere else, an [`Ask`]: `TODO(ask fact: ...)` when a source
 //!    could answer it, `TODO(ask decision: ...)` when only the owner can, a
-//!    bare `TODO(ask: ...)` being a fact. The question may instead follow the
+//!    bare `TODO(ask: ...)` being unsorted, its kind not yet read. The question may instead follow the
 //!    parentheses to the end of the line, `TODO(ask): the tagline`, which is
 //!    what a scaffold writes. A section with one open is graded at most 1 on
 //!    every eval anchored there.
