@@ -15,12 +15,10 @@ use beet::prelude::*;
 #[beet::test(timeout_ms = 3_600_000)]
 async fn sitting_rig() {
 	PrettyTracing::default().init();
-	Secrets::load_env_var_from(
-		&AudioRig::workspace(),
-		realtime::RealtimeApi::AUTH_ENV,
-	)
-	.unwrap()
-	.xpect_true();
+	Secrets::load_env_vars_from(&AudioRig::workspace()).unwrap();
+	std::env::var(realtime::RealtimeApi::AUTH_ENV)
+		.is_ok()
+		.xpect_true();
 	let _rig = AudioRig::up(&[]);
 	let mut entry = FixtureEntry::coach_over(live_workspace().await).await;
 	entry

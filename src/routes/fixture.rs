@@ -514,6 +514,7 @@ impl FixtureEntry {
 
 	/// The sitter pressing the voice toggle of the bar on their page, as a
 	/// terminal's `Enter` on it does.
+	#[cfg(feature = "rig")]
 	pub fn press_voice(&mut self) {
 		let world = self.app.world_mut();
 		let bar = world
@@ -536,6 +537,7 @@ impl FixtureEntry {
 
 	/// The sitter typing `text` into the composer on their page and
 	/// submitting it.
+	#[cfg(feature = "rig")]
 	pub fn type_post(&mut self, text: &str) {
 		let world = self.app.world_mut();
 		let form = world
