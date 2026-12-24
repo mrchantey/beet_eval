@@ -10,7 +10,7 @@ description: >
 
 # write-criteria
 
-beet_eval's `src/eval/mod.rs` (`~/me/beet_eval`) is the law: what an eval is, judged or checked, the id rule, the four-level scale, the fields and what is not an eval; its `README.md` gives the stored shape of a row. The document suite's `README.md` is the scope of each namespace and its `outline.json` what each document holds. Read them before touching the table. Every row is written through `just eval put`, which refuses a row that breaks the law, and the whole set is held to it after every change:
+beet_eval's `src/eval/mod.rs`, in the repository holding this skill, is the law: what an eval is, judged or checked, the id rule, the four-level scale, the fields and what is not an eval; its `README.md` gives the stored shape of a row. The document suite's `README.md` is the scope of each namespace and its `outline.json` what each document holds. Read them before touching the table. Every row is written through `just eval put`, which refuses a row that breaks the law, and the whole set is held to it after every change:
 
 ```sh
 just eval check --unused

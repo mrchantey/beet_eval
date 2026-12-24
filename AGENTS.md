@@ -8,9 +8,7 @@ This repository builds on Beet, which sits beside it at `../beet`. Before workin
 
 What differs from Beet's conventions:
 
-- Depend on the `beet` facade, never the individual crates: external `#[action]`/`#[template]` macro expansions emit `beet::` paths, which only resolve against the facade. Direct bevy paths go through `beet::exports::bevy`.
-- Tests use `#[beet::test]` and `beet::test_main!()`, the facade re-exports of the beet_core harness; the `test_main!` invocation is `#[cfg(test)]` gated so a plain build does not need the facade's `testing` feature.
-- Behavior beet should own goes upstream in `../beet`, left unstaged there for review, each change kept to the files it needs.
+- A change upstream in `../beet` is kept to the files it needs.
 - No course material or real business data is committed: tests run on synthetic fixtures under `tests/fixtures/`, and comparisons against a live workspace run from uncommitted captures under `.agents/tmp/`.
 - `.agents/` is gitignored here, skills excepted.
 - The loop runs as routes, not as skills: a workspace's `iterate.bsx` asks `eval/next` for each unit and requests it of the clerk's, grader's or builder's route, each building a thread for its unit (`src/iterate/mod.rs`, and the fixture's `tests/fixtures/acme/iterate.bsx` with its role threads under `templates/`), each role's procedure the seed `seeds/<role>.md` of the document suite, its tools the verbs as beet `<RouteTool>`s at the paths a person runs them. A coach's sitting is a person's, so the loop stops at it: the sitting is a held thread entered by its url, `coach.bsx`'s `coach/<claim id>`, its behavior `templates/CoachSitting.bsx` (`src/coach/mod.rs`).
