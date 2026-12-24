@@ -30,9 +30,10 @@ fmt *args:
 	# `-p`, not `--all`: `--all` also formats path dependencies, ie the beet worktree
 	cargo +{{ fmt-toolchain }} fmt -p beet_eval "$@"
 
-# The native suite (the beet harness; pass `--snap` to update snapshots).
+# The native suite, the binary and its `main.bsx` included (the beet harness; pass
+# `--snap` to update snapshots).
 test *args:
-	cargo test "$@"
+	cargo test --features=cli "$@"
 
 # The coach's sittings heard on beet's audio rig against the live provider,
 # small paid calls, its recordings under the beet worktree's `.agents/tmp/rig/voice/`.

@@ -1,5 +1,7 @@
 //! The plugin registering every reflect type this crate defines, so an entry,
 //! a schema registry or a form resolves them by name.
+// named, since the input claim of beet's prelude is another `Claim`
+use crate::prelude::Claim;
 use crate::prelude::*;
 use beet::prelude::*;
 
@@ -89,5 +91,24 @@ impl Plugin for EvalPlugin {
 			EvalToolset,
 			RoleSeed,
 		)>();
+	}
+}
+
+#[cfg(all(test, feature = "cli"))]
+mod test {
+	use crate::prelude::*;
+	use beet::prelude::*;
+
+	/// This repository's entry names no tag or spread its binary leaves
+	/// unregistered.
+	#[beet::test]
+	fn the_entry_loads() {
+		let mut app = App::new();
+		app.add_plugins((BeetPlugins, EvalPlugin));
+		app.world_mut()
+			.spawn(crate_registration!().with_skip_prefix());
+		BsxParser::spawn_checked(app.world_mut(), include_str!("../main.bsx"))
+			.unwrap();
+		app.world_mut().flush();
 	}
 }

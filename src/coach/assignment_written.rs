@@ -232,6 +232,7 @@ impl HeldClaim {
 
 #[cfg(test)]
 mod test {
+	use crate::prelude::Claim;
 	use crate::prelude::*;
 	use beet::prelude::*;
 

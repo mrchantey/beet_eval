@@ -1,4 +1,6 @@
 use super::*;
+// named, since the input claim of beet's prelude is another `Claim`
+use crate::prelude::Claim;
 use crate::prelude::*;
 use beet::prelude::*;
 
@@ -160,6 +162,7 @@ impl Put {
 
 #[cfg(test)]
 mod test {
+	use crate::prelude::Claim;
 	use crate::prelude::*;
 	use beet::prelude::*;
 

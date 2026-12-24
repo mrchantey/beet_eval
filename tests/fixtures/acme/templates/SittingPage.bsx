@@ -4,6 +4,6 @@ The page a coach sitting is held on, `coach.bsx`'s `coach/:claim` and
 voice bar and the composer.
 -->
 <Thread bx:ref="sitting" {PageWindow}/>
-<ThreadView {OfThread($entity:sitting)}/>
-<VoiceControls {OfThread($entity:sitting)}/>
-<CreatePostForm {OfThread($entity:sitting)}/>
+<ThreadView {ThreadRef($entity:sitting)}/>
+<VoiceControls {ThreadRef($entity:sitting)}/>
+<CreatePostForm {ThreadRef($entity:sitting)}/>

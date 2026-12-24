@@ -68,6 +68,7 @@ pub mod prelude {
 
 #[cfg(test)]
 mod test {
+	use crate::prelude::Claim;
 	use crate::prelude::*;
 	use beet::exports::bevy::reflect::Typed;
 	use beet::prelude::*;

@@ -46,7 +46,7 @@ for the coach and no script.
 				<Router>
 					<RouteTool path="eval/rows"/>
 					<RouteTool path="eval/put" params="suite=acme&table=claims"/>
-					<Fragment {FolderPath("suites/acme/assets")}><StoreToolset/></Fragment>
+					<Entity {FolderPath("suites/acme/assets")}><StoreToolset/></Entity>
 				</Router>
 			</CreateActor>
 			<CreateActor id=8 name="Owner" kind="User" {UserInput}/>
