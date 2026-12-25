@@ -185,21 +185,14 @@ mod test {
 				.route_of(&request)
 				.unwrap_or_else(|| panic!("`{command}` reaches no route"));
 			reached.push(route.entity);
-			// a route's own flags, its path's captures and the render flags
-			// every report verb inherits from its answer aside
+			// a route's own flags, the render flags every report verb inherits
+			// from its answer aside
 			let inherited = ParamContract::of::<RenderParams>().unwrap();
-			for param in route.params.own().filter(|param| {
+			for param in route.params.own_flags().filter(|param| {
 				!inherited
 					.fields()
 					.iter()
 					.any(|field| field.key() == param.key())
-					&& !route.path.iter().any(|segment| {
-						!segment.is_static()
-							&& field_name_ext::same_key(
-								param.key(),
-								segment.name(),
-							)
-					})
 			}) {
 				if !request.params().iter().any(|entry| {
 					field_name_ext::same_key(param.key(), &entry.key)
