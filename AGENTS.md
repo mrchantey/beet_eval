@@ -8,9 +8,7 @@ This repository builds on Beet, which sits beside it at `../beet`. Before workin
 
 What differs from Beet's conventions:
 
-- A change upstream in `../beet` is kept to the files it needs.
 - No course material or real business data is committed: tests run on synthetic fixtures under `tests/fixtures/`, and comparisons against a live workspace run from uncommitted captures under `.agents/tmp/`.
-- `.agents/` is gitignored here, skills excepted.
 - The loop runs as routes, not as skills: a workspace's `iterate.bsx` asks `eval/next` for each unit and requests it of the clerk's, grader's or builder's route, each building a thread for its unit (`src/iterate/mod.rs`, and the fixture's `tests/fixtures/acme/iterate.bsx` with its role threads under `templates/`), each role's procedure the seed `seeds/<role>.md` of the document suite, its tools the verbs as beet `<RouteTool>`s at the paths a person runs them. A coach's sitting is a person's, so the loop stops at it: the sitting is a held thread entered by its url, `coach.bsx`'s `coach/<claim id>`, its behavior `templates/CoachSitting.bsx` (`src/coach/mod.rs`).
 - `.agents/skills/` holds the skills an agent runs beside the loop, `write-criteria`, `write-rubric` and `ingest-source`, written for any workspace and cited by path from each workspace's `AGENTS.md`; a workspace's own specifics live in its own copy, layered over these. They are committed, so they name no course and no business.
 
@@ -18,4 +16,4 @@ What differs from Beet's conventions:
 
 - `just cli <args>`: this package's beet binary `beet-eval`, the stock runner plus `EvalPlugin`, serving `main.bsx`
 - `just test`: the native suite
-- `just fmt`: the pinned nightly format, never `cargo fmt`
+- `just fmt`: the pinned nightly format

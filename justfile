@@ -1,8 +1,8 @@
 # beet_eval workflows.
 
 # `rustfmt.toml` uses nightly-only options, so formatting needs a nightly
-# toolchain. Pinned to match the `eval` beet worktree so both trees format
-# identically; bump the two together.
+# toolchain. Pinned to match the beet beside this repository so both trees
+# format identically; bump the two together.
 fmt-toolchain := 'nightly-2026-07-02'
 
 # recipe args reach the command verbatim (`"$@"`), so a quoted value holding a
@@ -27,7 +27,7 @@ fmt *args:
 	# `rustfmt.toml`, reformatting the whole tree into a huge bogus diff.
 	rustup toolchain list | grep -q '^{{ fmt-toolchain }}' \
 		|| rustup toolchain install {{ fmt-toolchain }} --profile minimal --component rustfmt
-	# `-p`, not `--all`: `--all` also formats path dependencies, ie the beet worktree
+	# `-p`, not `--all`: `--all` also formats path dependencies, ie the beet beside this repository
 	cargo +{{ fmt-toolchain }} fmt -p beet_eval "$@"
 
 # The native suite, the binary and its `main.bsx` included (the beet harness; pass
@@ -36,6 +36,6 @@ test *args:
 	cargo test --features=cli "$@"
 
 # The coach's sittings heard on beet's audio rig against the live provider,
-# small paid calls, its recordings under the beet worktree's `.agents/tmp/rig/voice/`.
+# small paid calls, its recordings under `../beet/.agents/tmp/rig/voice/`.
 test-rig *args:
 	cargo test --lib --features rig "$@" -- --include-ignored --include '*sitting_rig*'
