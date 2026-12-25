@@ -9,13 +9,13 @@ use beet::prelude::*;
 /// where the sheet stands, each answer under the blank form's text in its
 /// cell, the empty cells left unanswered, the edits, and the rubric's
 /// structural lines to read the sheet against. `eval/approve` approves it.
-#[action(route = "answers/*rubric")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalAnswers(
 	/// The reader rubric whose form's answers are reviewed,
-	/// `<suite>/<rubric>`, the path after `answers`.
-	#[param]
+	/// `<suite>/<rubric>`.
+	#[param(path, rest)]
 	rubric: RubricRef,
 	cx: ActionContext<Request>,
 ) -> Result<Response> {
@@ -47,13 +47,13 @@ pub async fn EvalAnswers(
 /// as `eval/answers` refuses it. Only the person who reviewed the sheet
 /// approves it, so no role's toolset carries this verb, and an approval
 /// lapses when the sheet changes.
-#[action(route = "approve/*rubric")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalApprove(
 	/// The reader rubric whose form's answers are approved,
-	/// `<suite>/<rubric>`, the path after `approve`.
-	#[param]
+	/// `<suite>/<rubric>`.
+	#[param(path, rest)]
 	rubric: RubricRef,
 	/// Who approves them, the person who reviewed them.
 	#[param]

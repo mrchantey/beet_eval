@@ -139,7 +139,7 @@ impl BlockCheckParams {
 /// under the documents directory, in the section's document and, when it sits
 /// in that document's own file, under that section, with exactly these
 /// columns, every cell of a typed column of its type.
-#[action(route = "block")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn BlockCheck(

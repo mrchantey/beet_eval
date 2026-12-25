@@ -4,6 +4,6 @@
 <Router {(RequestLogger, HelpHandler)}>
 	<Route path="eval"><EvalRoutes/></Route>
 	<Route path="check"><CheckRoutes/></Route>
-	<DocumentView/>
+	<Route path="view" {DocumentView}/>
 </Router>
 </CliServer>

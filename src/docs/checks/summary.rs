@@ -52,7 +52,7 @@ impl SummaryCheckParams {
 
 /// `check/summary`: passes when every document has a paragraph between its
 /// title, or tagline, and its first `##`.
-#[action(route = "summary")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn SummaryCheck(

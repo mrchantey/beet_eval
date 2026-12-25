@@ -13,7 +13,7 @@ use beet::prelude::*;
 /// a claim. The row is given inline with `--row`, its JSON text, which an
 /// agent's `<RouteTool>` call sends from the object it passes, or drafted into
 /// the workspace store and named with `--from`.
-#[action(route = "put")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalPut(

@@ -35,7 +35,7 @@ impl TaglineCheckParams {
 
 /// `check/tagline`: passes when one emphasised line, `*like this*`, stands
 /// alone beneath the title.
-#[action(route = "tagline")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn TaglineCheck(

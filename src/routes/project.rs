@@ -9,12 +9,12 @@ use beet::prelude::*;
 /// `results/projections/<suite>-<rubric>.md` and answered, its
 /// [`Projection`] for a serde `Accept`. With no rubric named, lists the
 /// rubrics.
-#[action(route = "project/*rubric?")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalProject(
-	/// The rubric, `<suite>/<rubric>`, the path after `project`; the rubrics listed when absent.
-	#[param]
+	/// The rubric, `<suite>/<rubric>`, the rubrics listed when absent.
+	#[param(path, rest)]
 	rubric: Option<RubricRef>,
 	cx: ActionContext<Request>,
 ) -> Result<Response> {

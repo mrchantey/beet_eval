@@ -11,12 +11,12 @@ use beet::prelude::*;
 /// parts, as the builder has edited them, into the built form beside them,
 /// and writes its [`CellsReport`], to read against the rubric's structural
 /// lines. Parts that no longer read as their format refuse the build.
-#[action(route = "build/*rubric")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalBuild(
-	/// The reader rubric whose form is built, `<suite>/<rubric>`, the path after `build`.
-	#[param]
+	/// The reader rubric whose form is built, `<suite>/<rubric>`.
+	#[param(path, rest)]
 	rubric: RubricRef,
 	/// Unpacks the blank form again, discarding every edit to its parts.
 	#[param]

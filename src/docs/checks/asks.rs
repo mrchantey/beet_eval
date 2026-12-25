@@ -47,7 +47,7 @@ impl AsksCheckParams {
 
 /// `check/asks`: passes when no ask is open anywhere under the documents
 /// directory, and lists where the open ones are, each kind counted apart.
-#[action(route = "asks")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn AsksCheck(

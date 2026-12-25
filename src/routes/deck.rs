@@ -6,12 +6,12 @@ use beet::prelude::*;
 /// store, ie a suite's `assets/week-1.pptx`, read before transcribing it
 /// beside `view <path>`'s dump: the [`DeckTriageReport`] for a markup
 /// `Accept` and the triage for a serde one.
-#[action(route = "deck/*file")]
+#[action(exchange)]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalDeck(
-	/// The deck's path in the store, the path after `deck`.
-	#[param]
+	/// The deck's path in the store.
+	#[param(path, rest)]
 	file: FwdPath,
 	cx: ActionContext<Request>,
 ) -> Result<DataPage<DeckTriage>> {

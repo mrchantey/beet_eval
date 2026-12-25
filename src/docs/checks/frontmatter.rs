@@ -75,7 +75,7 @@ impl FrontmatterCheckParams {
 
 /// `check/frontmatter`: passes when every document resolves and its
 /// frontmatter carries every key with a value.
-#[action(route = "frontmatter")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn FrontmatterCheck(

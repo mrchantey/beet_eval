@@ -6,12 +6,12 @@ use beet::prelude::*;
 /// and level lines: what a grader grades and a writer writes towards. The
 /// [`WorksheetReport`] for a markup `Accept`, the documents' evals for a
 /// serde one.
-#[action(route = "worksheet/:document?")]
+#[action(exchange)]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalWorksheet(
-	/// One document's worksheet, the `:document` path segment; every document's when absent.
-	#[param]
+	/// One document's worksheet, every document's when absent.
+	#[param(path)]
 	document: Option<SmolStr>,
 	cx: ActionContext<Request>,
 ) -> Result<DataPage<Vec<WorksheetDocument>>> {

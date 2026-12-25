@@ -71,7 +71,7 @@ impl SourceTalkCheckParams {
 /// `check/source-talk`: passes when no paragraph of the documents speaks of
 /// what their sources hold or lack, ie "no source names the costs", which is
 /// an ask written as prose.
-#[action(route = "source-talk")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn SourceTalkCheck(

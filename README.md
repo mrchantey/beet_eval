@@ -354,7 +354,7 @@ What `eval/next` answers.
 
 ## The verbs
 
-Each is a route of `beet-eval`, taking its flags in its signature so `--help` documents them and the strict cli server refuses any other, resolving the workspace through the store above it. A workspace runs them from its own entry, `eval.bsx` at its root, mounting `<EvalRoutes/>` under `eval`, `<CheckRoutes/>` under `check` and beet's `<DocumentView/>`, so the entry's directory, the repo store, is the workspace store; `tests/fixtures/acme/eval.bsx` is one:
+Each is a route of `beet-eval`, taking its flags in its signature so `--help` documents them and the strict cli server refuses any other, resolving the workspace through the store above it. A workspace runs them from its own entry, `eval.bsx` at its root, mounting `<EvalRoutes/>` under `eval`, `<CheckRoutes/>` under `check` and beet's `{DocumentView}` at `view`, so the entry's directory, the repo store, is the workspace store; `tests/fixtures/acme/eval.bsx` is one:
 
 ```sh
 beet-eval --entry=eval.bsx eval/next

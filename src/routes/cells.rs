@@ -6,13 +6,12 @@ use beet::prelude::*;
 /// its place, with what a reader reads in it, a table for a markup `Accept`
 /// and the rows for a serde one. Listed from the form on demand and never
 /// stored, so it cannot drift from the file.
-#[action(route = "cells/*rubric")]
+#[action(exchange)]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalCells(
-	/// The reader rubric whose blank form is dumped, `<suite>/<rubric>`,
-	/// the path after `cells`.
-	#[param]
+	/// The reader rubric whose blank form is dumped, `<suite>/<rubric>`.
+	#[param(path, rest)]
 	rubric: RubricRef,
 	cx: ActionContext<Request>,
 ) -> Result<DataPage<Vec<FormCell>>> {

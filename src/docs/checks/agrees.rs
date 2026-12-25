@@ -98,7 +98,7 @@ impl AgreesCheckParams {
 /// when the part is still an open ask and the section carries one too, so an
 /// undecided value is reported by `check/asks` alone. The index is the source
 /// of truth for both.
-#[action(route = "agrees")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn AgreesCheck(

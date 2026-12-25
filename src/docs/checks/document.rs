@@ -27,7 +27,7 @@ impl DocumentCheckParams {
 /// `check/document`: passes when the document exists, as `<document>.md` or
 /// `<document>/index.md` under the documents directory, so promotion never
 /// breaks it.
-#[action(route = "document")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn DocumentCheck(

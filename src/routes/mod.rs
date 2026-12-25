@@ -61,22 +61,22 @@ use beet::prelude::*;
 #[template]
 pub fn EvalRoutes() -> impl Bundle {
 	children![
-		EvalCheck,
-		EvalResults,
-		EvalNext,
-		EvalBlocks,
-		EvalWorksheet,
-		EvalProject,
-		EvalNew,
-		EvalGrade,
-		EvalBuild,
-		EvalAnswers,
-		EvalApprove,
-		EvalCells,
-		EvalDeck,
-		EvalRows,
-		EvalPut,
-		EvalDrop,
+		route::new("check", EvalCheck),
+		route::new("results", EvalResults),
+		route::new("next", EvalNext),
+		route::new("blocks", EvalBlocks),
+		route::new("worksheet", EvalWorksheet),
+		route::new("project", EvalProject),
+		route::new("new", EvalNew),
+		route::new("grade", EvalGrade),
+		route::new("build", EvalBuild),
+		route::new("answers", EvalAnswers),
+		route::new("approve", EvalApprove),
+		route::new("cells", EvalCells),
+		route::new("deck", EvalDeck),
+		route::new("rows", EvalRows),
+		route::new("put", EvalPut),
+		route::new("drop", EvalDrop),
 	]
 }
 

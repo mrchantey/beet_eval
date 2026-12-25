@@ -6,7 +6,7 @@ use beet::prelude::*;
 /// rubric, writing `results/summary.json`; answers with the run, the
 /// [`ResultsReport`] for a markup `Accept` and the stored [`Results`] for a
 /// serde one.
-#[action(route = "results")]
+#[action(exchange)]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalResults(

@@ -34,7 +34,7 @@ impl H1CheckParams {
 
 /// `check/h1`: passes when the first block after the frontmatter is a level
 /// one heading.
-#[action(route = "h1")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn H1Check(

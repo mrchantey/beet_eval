@@ -72,16 +72,16 @@ use beet::prelude::*;
 #[template]
 pub fn CheckRoutes() -> impl Bundle {
 	children![
-		DocumentCheck,
-		FrontmatterCheck,
-		H1Check,
-		TaglineCheck,
-		SummaryCheck,
-		SourceTalkCheck,
-		AgreesCheck,
-		AsksCheck,
-		SectionsCheck,
-		BlockCheck,
+		route::new("document", DocumentCheck),
+		route::new("frontmatter", FrontmatterCheck),
+		route::new("h1", H1Check),
+		route::new("tagline", TaglineCheck),
+		route::new("summary", SummaryCheck),
+		route::new("source-talk", SourceTalkCheck),
+		route::new("agrees", AgreesCheck),
+		route::new("asks", AsksCheck),
+		route::new("sections", SectionsCheck),
+		route::new("block", BlockCheck),
 	]
 }
 

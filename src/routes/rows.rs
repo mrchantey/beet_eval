@@ -6,7 +6,7 @@ use beet::prelude::*;
 /// the rows in their stored form for a serde one: how a person or an agent
 /// reads a register or a table without opening its files, and what a coach
 /// sitting is seeded with.
-#[action(route = "rows")]
+#[action(exchange)]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalRows(

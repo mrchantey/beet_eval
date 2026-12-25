@@ -66,7 +66,7 @@ impl SectionsCheckParams {
 
 /// `check/sections`: passes when the document's `##` headings are exactly
 /// these, in this order, and names the missing, the extra or the misordered.
-#[action(route = "sections")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn SectionsCheck(

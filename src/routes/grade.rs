@@ -8,7 +8,7 @@ use beet::prelude::*;
 /// ask is open, and the evidence, required above 0, is at most twenty-five
 /// words and verbatim from the anchored text, whitespace aside, as it is
 /// written or as a reader reads it, emphasis and all markup aside.
-#[action(route = "grade")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalGrade(

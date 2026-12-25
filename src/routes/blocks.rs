@@ -6,12 +6,12 @@ use beet::prelude::*;
 /// directory, the [`BlocksReport`] for a markup `Accept` and every block in
 /// full, its rows parsed, for a serde one; or prints one block's body as
 /// text, for a calculation or a renderer.
-#[action(route = "blocks/:name?")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalBlocks(
-	/// The block to print, the `:name` path segment; every block listed when absent.
-	#[param]
+	/// The block to print, every block listed when absent.
+	#[param(path)]
 	name: Option<SmolStr>,
 	cx: ActionContext<Request>,
 ) -> Result<Response> {

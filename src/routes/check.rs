@@ -8,7 +8,7 @@ use beet::prelude::*;
 /// reach, and every anchor, block home, agreement, action's served section
 /// and claim's block against the outline.
 /// Answers with each problem and a count line, exiting 1 on any.
-#[action(route = "check")]
+#[action(exchange)]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalCheck(

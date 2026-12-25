@@ -8,7 +8,7 @@ use beet::prelude::*;
 /// still names it, an eval a rubric cites or a rubric a render spec builds.
 /// The twin of `eval/put`: how a person or an agent retires a row, the
 /// citations fixed first.
-#[action(route = "drop")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalDrop(

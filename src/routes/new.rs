@@ -8,16 +8,15 @@ use beet::prelude::*;
 /// line where a check asks for one, and an ask in every body, so `check/asks`
 /// fails until the clerk has been through. Refuses a directory that is not
 /// empty.
-#[action(route = "new/:name/:author")]
+#[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalNew(
-	/// The subject's name, the index's title: the `:name` path segment.
-	#[param]
+	/// The subject's name, the index's title.
+	#[param(path)]
 	name: SmolStr,
-	/// Who writes the documents, their frontmatter's author: the `:author`
-	/// path segment.
-	#[param]
+	/// Who writes the documents, their frontmatter's author.
+	#[param(path)]
 	author: SmolStr,
 	cx: ActionContext<Request>,
 ) -> Result<Response> {

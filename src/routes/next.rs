@@ -6,7 +6,7 @@ use beet::prelude::*;
 /// tables the choice was made from, computed from the same run as
 /// `eval/results`: the [`NextReport`] for a markup `Accept` and the stored
 /// [`NextStep`] for a serde one.
-#[action(route = "next")]
+#[action(exchange)]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
 pub async fn EvalNext(

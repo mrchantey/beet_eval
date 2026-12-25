@@ -62,7 +62,7 @@ impl Fixture {
 			.spawn((ChildOf(router), PathPartial::new("check")))
 			.insert_template(CheckRoutes)
 			.unwrap();
-		world.spawn((ChildOf(router), DocumentView));
+		world.spawn((ChildOf(router), route::new("view", DocumentView)));
 		Self {
 			world,
 			router,
