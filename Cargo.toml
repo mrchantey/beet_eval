@@ -39,8 +39,8 @@ voice = ["cli", "beet/voice"]
 rig = ["beet/voice_rig", "beet/rustls-tls"]
 
 [dependencies]
-# The primary beet checkout, where this package's upstream work lands, the
-# facade rather than the individual crates so `#[action]`/`#[template]`
+# The beet beside this repository, where its upstream work lands, the facade
+# rather than the individual crates so `#[action]`/`#[template]`
 # expansions (which emit `beet::` paths) resolve.
 beet = { path = "../beet", default-features = false, features = [
 	"std",

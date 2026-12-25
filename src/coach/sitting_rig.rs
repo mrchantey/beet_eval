@@ -1,11 +1,11 @@
-//! The coach heard on beet's audio rig (`.agents/skills/audio-rig` of the
-//! beet worktree) against the live provider: the fixture's `coach.bsx` with
+//! The coach heard on beet's audio rig (`../beet/.agents/skills/audio-rig`)
+//! against the live provider: the fixture's `coach.bsx` with
 //! its coach a live model on the rig's virtual microphone and speaker and its
 //! owner a person, sat in through a page as a terminal sits, the person's
 //! side spoken by espeak-ng. The sittings call OpenAI's Realtime and
 //! Responses APIs, so the suite is ignored by default and run with
-//! `just test-rig`; recordings, transcripts and measurements land in the beet
-//! worktree's `.agents/tmp/rig/voice/`.
+//! `just test-rig`; recordings, transcripts and measurements land in
+//! `../beet/.agents/tmp/rig/voice/`.
 use crate::prelude::*;
 use beet::prelude::*;
 
