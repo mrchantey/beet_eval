@@ -27,7 +27,7 @@ impl Fixture {
 
 	/// The register's claim a coach sitting holds: the plan's pricing,
 	/// fatal and asserted, resting on the section the fixture's decision
-	/// ask is in.
+	/// todo is in.
 	pub const PER_WEEKEND: &str = r#"{
 		"id":"per-weekend","claim":"Traders will pay per weekend rather than by the month.",
 		"blocks":["product#pricing"],"evidence":0,"stakes":"Fatal","status":"Open",

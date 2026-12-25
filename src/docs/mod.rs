@@ -53,13 +53,12 @@
 //! 5. **Sources**: a section may end with a `Sources:` line naming where its
 //!    facts came from: an interview, a quote, a register, a page. A number
 //!    without a source is an estimate and says so.
-//! 6. **Asks**: an open question for the owner sits inline where its answer
-//!    belongs and nowhere else, an [`Ask`]: `TODO(ask fact: ...)` when a source
-//!    could answer it, `TODO(ask decision: ...)` when only the owner can, a
-//!    bare `TODO(ask: ...)` being unsorted, its kind not yet read. The question may instead follow the
-//!    parentheses to the end of the line, `TODO(ask): the tagline`, which is
-//!    what a scaffold writes. A section with one open is graded at most 1 on
-//!    every eval anchored there.
+//! 6. **Todos**: what is not known yet sits inline where it belongs and
+//!    nowhere else, a [`Todo`]: `TODO(decision: ...)`, a question only the
+//!    owner can answer, `TODO(claim: ...)`, what the section rests on with
+//!    nothing behind it yet, a [`Claim`](crate::prelude::Claim) at evidence 0,
+//!    or `TODO: the tagline`, unsorted, which is what a scaffold writes. A
+//!    section with one open is graded at most 1 on every eval anchored there.
 //!
 //! # Writing rules
 //!
@@ -112,7 +111,7 @@
 //! Every file of the documents directory is parsed once by beet's media
 //! parse into a document root of a [`DocumentSet`], a markdown file and a
 //! `.docx` alike, since both read into the same HTML terms. What a document
-//! is, its title, tagline, summary, sections, data blocks and asks, is the
+//! is, its title, tagline, summary, sections, data blocks and todos, is the
 //! traversals of [`ProseQuery`] over that tree, so a heading inside a
 //! fence is no heading, a block may sit in a list, and a Word file's heading
 //! styles, emphasis and tables read as a markdown file's do.
@@ -122,15 +121,15 @@
 //! The kinds deciding a document's shape are routes under `check/`, their
 //! actions and params in [`checks`]; an outline generates the evals restating
 //! it, and a suite writes the rest as rows.
-mod ask;
 pub mod checks;
 mod data_block;
 mod document_set;
 mod outline;
 mod prose_query;
-pub use ask::*;
+mod todo;
 pub use checks::*;
 pub use data_block::*;
 pub use document_set::*;
 pub use outline::*;
 pub use prose_query::*;
+pub use todo::*;

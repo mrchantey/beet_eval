@@ -11,7 +11,7 @@ pub struct SourceTalkCheckParams {
 impl SourceTalkCheckParams {
 	/// The phrases of a sentence about what a document's sources hold or
 	/// lack, lowercase: a document says what the business is and plans, and
-	/// an unknown is an ask.
+	/// an unknown is a todo.
 	const PHRASES: [&'static str; 9] = [
 		"no source",
 		"the sources",
@@ -57,10 +57,12 @@ impl SourceTalkCheckParams {
 	}
 
 	/// Whether `sentence` speaks of the document's sources: a phrase of
-	/// [`Self::PHRASES`] outside an ask and a `Sources:` line.
+	/// [`Self::PHRASES`] outside a todo and a `Sources:` line.
 	pub fn speaks_of_sources(sentence: &str) -> bool {
 		let sentence = sentence.trim();
-		if sentence.starts_with("Sources:") || sentence.contains("TODO(ask") {
+		if sentence.starts_with("Sources:")
+			|| !Todo::find_all(sentence).is_empty()
+		{
 			return false;
 		}
 		let lower = sentence.to_lowercase();
@@ -70,7 +72,7 @@ impl SourceTalkCheckParams {
 
 /// `check/source-talk`: passes when no paragraph of the documents speaks of
 /// what their sources hold or lack, ie "no source names the costs", which is
-/// an ask written as prose.
+/// a claim with nothing behind it written as prose.
 #[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
@@ -95,6 +97,6 @@ mod test {
 		speaks("The filed sources do not give supplier prices.").xpect_true();
 		speaks("We build open source tools for councils.").xpect_false();
 		speaks("Sources: `assets/details.md`.").xpect_false();
-		speaks("TODO(ask fact: no source names the insurer.)").xpect_false();
+		speaks("TODO(claim: no source names the insurer.)").xpect_false();
 	}
 }

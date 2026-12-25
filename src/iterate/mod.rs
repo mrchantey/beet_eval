@@ -53,7 +53,7 @@
 //!   the url to open.
 //! - **A unit that changed nothing stops the loop**: when `next` names the
 //!   step a run just took, unchanged, the unit moved nothing `next` reads, so
-//!   the run stops rather than repeating it, ie a document whose open asks
+//!   the run stops rather than repeating it, ie a document whose open todos
 //!   only the owner can answer.
 //! - **Continuation by target**: a role's seed is its procedure,
 //!   [`RoleSeed`], the initial posts of a fresh thread, and each request
@@ -71,7 +71,7 @@
 //!   url space resolves.
 //! - **A builder writes only the build**: its store tools sit under a
 //!   `FolderPath("dist")`, the build folder.
-//! - **The coach holds claims, never asks**: a decision ask whose section no
+//! - **The coach holds claims, never decisions**: a decision whose section no
 //!   claim names is the clerk's to raise as a claim, and the coach's sitting
 //!   on a claim ends once its assignment is written to the claim's `test`,
 //!   [`AssignmentWritten`](crate::prelude::AssignmentWritten).

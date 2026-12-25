@@ -7,7 +7,9 @@ use beet::prelude::*;
 /// A register holds the plan's riskiest assumptions, few and each resting
 /// under several sections, never one per decision: the customer a market
 /// section names is the same claim the index's canvas and the finance
-/// forecast rest on, so one sitting answers all three.
+/// forecast rest on, so one sitting answers all three. Any other claim stays in
+/// the section that rests on it, a [`Todo`] at [`Evidence::ASSERTED`] until
+/// something stands behind it.
 #[derive(Debug, Clone, PartialEq, Reflect, Serialize, Deserialize)]
 pub struct Claim {
 	/// A slug unique in the register, ie `buyers-pay-monthly`, one path

@@ -10,9 +10,9 @@ A judged eval is one statement about the documents, graded 0 to 3 by its own lin
 
 1. `eval/results`, so the shape failures are known. Grade regardless: a missing section is a 0 on everything anchored there, which is information.
 2. `eval/worksheet` with the document: every judged eval anchored in it, with its statement and its level lines.
-3. Read the document. For each eval, read the section its anchor names, or the whole document when the anchor is the document itself, and grade only what is on the page: nothing from an interview file, nothing from memory, nothing from what the owner meant. A section with an ask open caps every eval anchored there at 1.
+3. Read the document. For each eval, read the section its anchor names, or the whole document when the anchor is the document itself, and grade only what is on the page: nothing from an interview file, nothing from memory, nothing from what the owner meant. A section with a todo open caps every eval anchored there at 1.
 4. Call `eval/grade` once per eval: `eval`, `level`, `anchor` where the evidence sits when it is not the eval's own, `evidence` a verbatim quote of at most twenty-five words from it, left out only at 0 when nothing is written there, and `by` your name, the same for every grade of the sitting. Every judged eval gets a grade, 0 included.
-5. A refused grade says why: an unknown or checked eval, a level the eval does not admit, a level above 1 where an ask is open, or a quote not written there word for word. Read the refusal, correct the grade and call `eval/grade` again. Never quote what the page does not say.
+5. A refused grade says why: an unknown or checked eval, a level the eval does not admit, a level above 1 where a todo is open, or a quote not written there word for word. Read the refusal, correct the grade and call `eval/grade` again. Never quote what the page does not say.
 
 ## Report
 

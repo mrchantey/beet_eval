@@ -179,17 +179,17 @@ impl DocumentSet {
 		})
 	}
 
-	/// Every ask, in file then document order, with the document it is in.
-	pub fn asks(&mut self) -> Vec<(DocumentFile, Ask)> {
+	/// Every todo, in file then document order, with the document it is in.
+	pub fn todos(&mut self) -> Vec<(DocumentFile, Todo)> {
 		let files = self.files.clone();
 		self.query(|query| {
 			files
 				.into_iter()
 				.flat_map(|document| {
 					query
-						.asks(document.root)
+						.todos(document.root)
 						.into_iter()
-						.map(move |ask| (document.clone(), ask))
+						.map(move |todo| (document.clone(), todo))
 				})
 				.collect()
 		})
@@ -282,16 +282,17 @@ Acme rents fitted market stalls by the month.
 
 ## Name and tagline
 
-The name is Acme Stalls. TODO(ask): the tagline's reasoning.
+The name is Acme Stalls. TODO: the tagline's reasoning.
 
 ```csv price-list
 line,price_ex_gst
 \"Stall, fitted\",120
+TODO: a second line,TODO(claim: $90)
 ```
 
 ## Voice
 
-TODO(ask decision: playful or plain?) and TODO(ask fact: who reads it)
+TODO(decision: playful or plain?) and TODO(claim: traders read it)
 
 ```md
 ## not a section
@@ -332,7 +333,7 @@ TODO(ask decision: playful or plain?) and TODO(ask fact: who reads it)
 				.collect::<Vec<_>>()
 				.xpect_eq(vec![
 					("name-and-tagline".to_string(), 13),
-					("voice".into(), 22),
+					("voice".into(), 23),
 				]);
 			let blocks = query.data_blocks(root);
 			blocks.len().xpect_eq(1);
@@ -346,23 +347,24 @@ TODO(ask decision: playful or plain?) and TODO(ask fact: who reads it)
 					17,
 					Some(SmolStr::new("name-and-tagline")),
 				));
-			blocks[0].rows.clone().xpect_eq(vec![vec![
-				"Stall, fitted".to_string(),
-				"120".into(),
-			]]);
+			blocks[0].rows[0]
+				.clone()
+				.xpect_eq(vec!["Stall, fitted".to_string(), "120".into()]);
 			query
-				.asks(root)
+				.todos(root)
 				.iter()
-				.map(|ask| (ask.kind, ask.text.clone(), ask.line))
+				.map(|todo| (todo.kind, todo.text.clone(), todo.line))
 				.collect::<Vec<_>>()
 				.xpect_eq(vec![
 					(
-						AskKind::Unsorted,
+						TodoKind::Unsorted,
 						"the tagline's reasoning.".to_string(),
 						15,
 					),
-					(AskKind::Decision, "playful or plain?".into(), 24),
-					(AskKind::Fact, "who reads it".into(), 24),
+					(TodoKind::Unsorted, "a second line".into(), 20),
+					(TodoKind::Claim, "$90".into(), 20),
+					(TodoKind::Decision, "playful or plain?".into(), 25),
+					(TodoKind::Claim, "traders read it".into(), 25),
 				]);
 		});
 		set.text_at(&Address::parse("brand#name-and-tagline").unwrap())
@@ -383,7 +385,7 @@ TODO(ask decision: playful or plain?) and TODO(ask fact: who reads it)
 				 <w:p><w:r><w:rPr><w:i/></w:rPr><w:t>Stalls that come fitted</w:t></w:r></w:p>\
 				 <w:p><w:r><w:t>Acme rents fitted market stalls.</w:t></w:r></w:p>\
 				 <w:p><w:pPr><w:pStyle w:val=\"Heading2\"/></w:pPr><w:r><w:t>Voice</w:t></w:r></w:p>\
-				 <w:p><w:r><w:t>Plain. TODO(ask): the voice.</w:t></w:r></w:p>",
+				 <w:p><w:r><w:t>Plain. TODO: the voice.</w:t></w:r></w:p>",
 			)
 			.bytes(),
 		)]);
@@ -398,7 +400,7 @@ TODO(ask decision: playful or plain?) and TODO(ask fact: who reads it)
 				.words(query.summary(root).unwrap())
 				.xpect_eq("Acme rents fitted market stalls.");
 			query.sections(root)[0].slug.as_str().xpect_eq("voice");
-			query.asks(root)[0]
+			query.todos(root)[0]
 				.section
 				.clone()
 				.xpect_eq(Some("voice".into()));

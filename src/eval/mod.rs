@@ -127,7 +127,7 @@
 //! eval through `eval/grade`: the level by the eval's own lines, the lower of
 //! two when between them; the anchor where the evidence sits; a verbatim quote
 //! of at most twenty-five words, or none at 0 when nothing is written. A
-//! section with an ask open is graded at most 1 on every eval anchored there.
+//! section with a todo open is graded at most 1 on every eval anchored there.
 //! `eval/grade` refuses an unknown or checked eval, a level the eval does not
 //! admit, and a quote that is not in the anchored section.
 //!

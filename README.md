@@ -33,14 +33,15 @@ This page is the one source for the words. The law lives in the module docs, whi
 | outline | `Outline`, `DocumentSpec`, `SectionSpec`, `BlockSpec`, `HistoryEntry` | A document suite's list of the documents, their sections and the data blocks they carry. It generates the evals that restate it. |
 | document | `DocumentSet`, `DocumentFile`, `DocumentSection`, `ProseQuery` | One of the subject's documents, a markdown or Word file under `docs/` or a directory promoted from one, parsed by beet's media parse into a tree a `DocumentSet` holds: frontmatter, title, tagline, summary and `##` sections, each read by a `ProseQuery` traversal. Its frontmatter is beet's `DocMeta`, carrying `created`, `updated` and `authors`, a Word file's from its core properties. |
 | data block | `DataBlock`, `BlockFormat`, `Column`, `ColumnKind` | A fenced `csv` or `json` block named in its info string, defined once across the documents. |
-| ask | `Ask`, `AskKind` | An open question to the owner, inline as `TODO(ask ...)`: a **fact** a source could answer, offered with a default, a **decision** only the owner can make, challenged by the coach instead, or **unsorted**, a bare `TODO(ask): ...` as a scaffold writes it, which the clerk sorts before anything else. |
-| check kind | `CheckRoutes`, `DocumentCheck`, `FrontmatterCheck`, `H1Check`, `TaglineCheck`, `SummaryCheck`, `AgreesCheck`, `AsksCheck`, `SectionsCheck`, `BlockCheck`, and the params of each, `DocumentCheckParams`, `FrontmatterCheckParams`, `H1CheckParams`, `TaglineCheckParams`, `SummaryCheckParams`, `AgreesCheckParams`, `TitlePart`, `AsksCheckParams`, `SectionsCheckParams`, `BlockCheckParams` | The document check kinds, one route each under `check/`, mounted by `<CheckRoutes/>`. |
+| todo | `Todo`, `TodoKind` | What a document does not know yet, inline where it belongs: a **decision**, a **claim**, or **unsorted**, a bare `TODO: ...` as a scaffold writes it, which the clerk sorts into one of the two before anything else. |
+| decision | `TodoKind::Decision` | A question only the owner can answer, `TODO(decision: ...)`, given no default and challenged by the coach through the claim it rests on. Answered, the answer takes its place in the document. |
+| check kind | `CheckRoutes`, `DocumentCheck`, `FrontmatterCheck`, `H1Check`, `TaglineCheck`, `SummaryCheck`, `AgreesCheck`, `TodosCheck`, `SectionsCheck`, `BlockCheck`, and the params of each, `DocumentCheckParams`, `FrontmatterCheckParams`, `H1CheckParams`, `TaglineCheckParams`, `SummaryCheckParams`, `AgreesCheckParams`, `TitlePart`, `TodosCheckParams`, `SectionsCheckParams`, `BlockCheckParams` | The document check kinds, one route each under `check/`, mounted by `<CheckRoutes/>`. |
 | render spec | `RenderSpec` | How a reader suite renders one form: the reader's own blank form, a Word file or a workbook, the output's name, and the form's quirks. |
 | answers | `AnswerSheet`, `CellAnswer`, `AnswerApproval`, `AnswerState`, `FormStage` | A form's answers as markdown, one `## <cell>` section per cell and an `## Edits` list, written by the builder before any of the form's XML, reviewed with `eval/answers` and approved by a person with `eval/approve`, the approval holding the sheet as approved so a changed sheet is unapproved again. |
 | build | `FormBuild`, `CellRef`, `FormCell`, `FormCellQuery`, `CellsReport` | One form's build, once its answers are approved: the blank form unpacked into the build directory as its suite's parts, which the builder edits as the form's own XML, zipped back into the built form, and its cells named by place, `<table>/<x>,<y>`, the table `t<n>` or a worksheet's name, as the builder reads them back. |
 | deck triage | `DeckTriage`, `SlideTriage`, `PictureTriage`, `DeckTriageReport` | A source deck's slides sorted by what carries them, words or a picture, with every picture's native size and cover and what to watch for while transcribing it: hidden slides, recurring pictures, same-size pictures and exact duplicates. |
-| claim | `Claim`, `Evidence`, `Stakes`, `ClaimStatus` | A row of the workspace suite's claims register: something the plan rests on that might be false, with its evidence on the ladder 0 asserted, 1 heard, 2 observed, 3 committed, its stakes, its test and its status. The coach holds the one `Claim::pick` picks: highest stakes, then least evidence, then open first. |
-| action | `CoachAction` | One of the coach's moves, a row of a document suite's actions table: the ask, when to stop pushing, the red flags, and a bad and a good exchange. |
+| claim | `Claim`, `Evidence`, `Stakes`, `ClaimStatus`, `TodoKind::Claim` | Something the plan rests on that might be false whatever the owner chooses, its evidence on the ladder 0 asserted, 1 heard, 2 observed, 3 committed. At 0 it is written in the section resting on it, `TODO(claim: ...)`, until something stands behind it. The plan's riskiest are rows of the workspace suite's claims register, each with its stakes, its test and its status. The coach holds the one `Claim::pick` picks: highest stakes, then least evidence, then open first. |
+| action | `CoachAction` | One of the coach's moves, a row of a document suite's actions table: its question, when to stop pushing, the red flags, and a bad and a good exchange. |
 | verb | `EvalRoutes`, `EvalCheck`, `EvalResults`, `EvalNext`, `EvalBlocks`, `EvalWorksheet`, `EvalProject`, `EvalNew`, `EvalGrade`, `EvalRows`, `EvalPut`, `EvalDrop`, `EvalCells`, `EvalAnswers`, `EvalApprove`, `EvalBuild`, `EvalDeck` | One route of `beet-eval` under `eval/`, mounted by `<EvalRoutes/>`. |
 | report | `ResultsReport`, `NextReport`, `WorksheetReport`, `WorksheetDocument`, `WorksheetSection`, `BlocksReport`, `BlockDump`, `BlockEntry`, `RowsReport`, `TableRow`, `ProjectionReport`, `Projection`, `ProjectedHeading`, `ProjectedCitation`, `CheckReport`, `CheckSummary`, `ScaffoldDocument`, `ScaffoldSection`, `ScaffoldBlock` | A verb's answer as a scene, a `#[template]` of HTML nodes beet renders as the request accepts, beside the data it shows, which a serde `Accept` answers instead; a file a verb writes is the scene's markdown. |
 | clerk, grader, builder, coach | `EvalToolset`, `RoleSeed`, `NextUnit`, `HoldClaim`, `AssignmentWritten`, `AssignmentGiven` | The four agent roles, below. |
@@ -220,11 +221,11 @@ A table is one blob per row at `<table>/<key>`, the key being the row's id verba
 
 ```json CoachAction
 {
-  "ask": "What do they do about this today, and what does it cost them?",
   "bad": "Owner: nobody does anything about it. Coach: great, the field is open.",
   "good": "Owner: they keep a spreadsheet. Coach: who keeps it, and how many hours a week does it take?",
   "id": "status-quo",
   "push_until": "The owner names the current workaround and what it costs.",
+  "question": "What do they do about this today, and what does it cost them?",
   "red_flags": ["Nobody does anything about it.", "They would if they knew about us."],
   "serves": ["market#competitors"],
   "sources": ["ref:fitzpatrick-2013"],
@@ -292,7 +293,7 @@ A table is one blob per row at `<table>/<key>`, the key being the row's id verba
 ```json Results
 {
   "checks": [
-    { "detail": "\"TODO(ask): the tagline\" is not under brand#name-and-tagline", "eval": "structure.index-tagline-agreed", "pass": false }
+    { "detail": "\"TODO: the tagline\" is not under brand#name-and-tagline", "eval": "structure.index-tagline-agreed", "pass": false }
   ],
   "grades": {
     "by": ["a grader"],
@@ -328,7 +329,6 @@ What `eval/next` answers.
 {
   "documents": [
     {
-      "asks": 3,
       "decisions": 1,
       "document": "brand",
       "graded": 0,
@@ -338,6 +338,7 @@ What `eval/next` answers.
       "reader_gap": 4,
       "shape_failures": ["structure.index-tagline-agreed"],
       "stale": false,
+      "todos": 3,
       "unclaimed": 0,
       "unsorted": 0,
       "updated": "2026-10-04"
@@ -368,8 +369,8 @@ A report answers a scene rendered as the request accepts: ANSI in a terminal, ma
 - `eval/blocks [<name>]`: lists the data blocks, every block in full as JSON, or prints one's body as text.
 - `eval/worksheet [<document>]`: every judged eval anchored in each document, with its statement and level lines.
 - `eval/project <suite>/<rubric>`: the brief for one form, each heading's evals, the text at their anchors and its structural lines, answered and written to `results/projections/`.
-- `eval/new <name> <author>`: scaffolds `docs/` from the outline, every body an ask; refuses a non-empty `docs/`.
-- `eval/grade --eval --level --by [--anchor] [--evidence]`: writes one grade, refused unless the level is one the eval admits, at most 1 where an ask is open, and the evidence is verbatim from its anchor.
+- `eval/new <name> <author>`: scaffolds `docs/` from the outline, every body a todo; refuses a non-empty `docs/`.
+- `eval/grade --eval --level --by [--anchor] [--evidence]`: writes one grade, refused unless the level is one the eval admits, at most 1 where a todo is open, and the evidence is verbatim from its anchor.
 - `eval/rows --suite --table [--key]`: a table's rows, or one row by its key, each with its fields, and for a serde `Accept` the rows in their stored form; how the claims register is read.
 - `eval/put --suite --table (--row | --from)`: writes one row of a suite's table, `evals`, `rubrics`, `render`, `actions` or `claims`, given inline as its JSON text (an agent's tool call passes the object, sent as that text), or drafted into the workspace store and named by its path, refused unless it keeps the law `eval/check` holds every row to.
 - `eval/drop --suite --table --key`: removes one row of a suite's table, refused while a rubric cites the eval or a render spec builds the rubric.
@@ -393,7 +394,7 @@ beet-eval --entry=coach.bsx coach/per-weekend --voice
 beet-eval --entry=coach.bsx coach/per-weekend/call --voice
 ```
 
-- **Clerk**: writes a document from its sources and the owner's answers, drafting what the sources allow and asking what only the owner knows. It sorts every unsorted ask into a fact or a decision before writing anything else. A fact only the owner knows is answered in the clerk's interview, a sitting held like a coach's on one document, `interview/<document>`, its seed `seeds/interview.md`: the clerk asks the document's fact asks one a turn, writes each answer in as it comes and files the sitting under the workspace suite's `assets/interviews/`; the loop never runs it, and stops naming it when a write changes nothing. A decision ask in a section no claim names, the lead aside since its summary rests on its sections, joins the `blocks` of the claim it rests on, or is raised as one when none covers it, through `eval/put` on the claims register, which `next` sends it to do before anything is coached: the register holds the plan's few riskiest assumptions, each under every section resting on it, never one claim per decision.
+- **Clerk**: writes a document from its sources and the owner's answers, drafting what the sources allow and asking what only the owner knows. It sorts every unsorted todo into a decision or a claim before writing anything else. A claim only the owner can put something behind is settled in the clerk's interview, a sitting held like a coach's on one document, `interview/<document>`, its seed `seeds/interview.md`: the clerk puts the document's open claims to the owner one a turn, writes each answer in as it comes and files the sitting under the workspace suite's `assets/interviews/`; the loop never runs it, and stops naming it when a write changes nothing. A decision in a section no claim of the register names, the lead aside since its summary rests on its sections, joins the `blocks` of the claim it rests on, or is raised as one when none covers it, through `eval/put` on the claims register, which `next` sends it to do before anything is coached: the register holds the plan's few riskiest assumptions, each under every section resting on it, never one claim per decision.
 - **Grader**: grades one document a turn against the worksheet through `eval/grade`, its store tools `read_only`, so its router has no `write-text` and it can read the workspace and never write it.
 - **Builder**: fills a reader's form in two sittings. The first writes the brief's answers as markdown, one section per cell, into the build directory, the one store it can write, and reads them against the structural lines; a person reviews and approves them. The next writes the approved answers into the form's own XML, its parts unpacked beside them, so the built form looks as its author made it, and reads the built form's cells against the structural lines.
 - **Coach**: holds one claim a sitting with the owner, a conversation rather than a unit of work, so the loop never runs it: a sitting is a held thread entered by its url, `beet-eval --entry=coach.bsx coach/<claim id>` or `ssh -t <host> /coach/<claim id>`. A workspace's `coach.bsx` serves `coach/:claim` as a page each surface builds its own of, `<Route path="coach/:claim" {(PrefabPage, MountThreadStore{path:"coach/{claim}"}, HoldThread{source:Document("templates/CoachSitting.bsx")})}>`, whose `<Thread {PageWindow}>` is a window onto the claim's thread, so each claim's sittings continue one thread about it. The route holds the sitting's behavior, its template's one `<Thread>` mounting none: it starts when the first person opens the url, two people on one claim sit in one sitting each with their own composer, and it stops a linger after the last leaves, starting again, the coach joining again, on the next visit. `next` names a sitting when the register holds a fatal claim at evidence 0 or 1, the root of the plan first: among equal stakes and evidence, the claim resting earliest in the outline's reading order, so the customer comes before what rests on it. Its seed is its procedure, `seeds/coach.md` naming the claim held and the phrases it never says, then the answers of `eval/rows` for the actions table, the register and the claim held, `<RoutePost path="eval/rows?suite=..&table=claims&key={claim}"/>`, whose `test` is the last sitting's assignment. It asks one question a turn, gives a decision no default, keeps the register through `eval/put` pinned to the claims table, `<RouteTool path="eval/put" params="suite=..&table=claims"/>`, and writes its notes under the workspace suite's `assets/`. The sitting is control flow: `<HoldClaim/>`, reading the claim of the url the sitting was entered by and the `test` it opens with, then a `<Repeat>` of the coach's turn, `<AssignmentWritten/>` and the owner's turn, under a `<Fallback>` ending in `<EndWith/>`, so the assignment written to the claim's `test` ends it as a pass. A sitting is typed or spoken, the same template either way: the coach carries a voice beside its text streamer, `{(ModelStreamer{provider:OpenAi}, RealtimeStreamer{voice:"marin"})}`, the page holds the voice bar beside its composer, `<VoiceControls {ThreadRef($sitting)}/>`, and the bar or the url's `voice` param turns voice on, the coach asking aloud and the owner answering aloud, turn about. `coach/:claim/call` holds the same sitting as a call on the same thread, `templates/CoachCall.bsx`: the same actors under a `<Parallel>`, the coach's replies its provider's to start and stop (`RealtimeStreamer{respond:Provider}`), raced against `<AssignmentGiven/>`, which passes once the coach has written the claim's `test` and finished saying it. A call's coach holds its turn spoken or not at all, so it opens with the `voice` param, `coach/<claim id>/call --voice`.

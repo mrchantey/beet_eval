@@ -172,7 +172,7 @@ mod test {
 			"check/summary --documents=brand",
 			"check/source-talk --documents=brand",
 			"check/agrees --document=index --part=title --section=brand#name-and-tagline",
-			"check/asks",
+			"check/todos",
 			"check/sections --document=brand --headings=Voice",
 			"check/block --name=price-list --section=product#pricing --columns=line --columns=price_ex_gst:num",
 			"view suites/acme_course/assets/forms/01-business-plan.docx",

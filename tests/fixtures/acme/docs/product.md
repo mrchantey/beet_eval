@@ -14,7 +14,7 @@ The idea came from our own weekend stall. We weighed a mobile service against th
 
 ## Pricing
 
-TODO(ask decision: monthly or per weekend?)
+TODO(decision: monthly or per weekend?)
 
 ```csv price-list
 line,price_ex_gst

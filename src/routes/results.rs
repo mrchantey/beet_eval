@@ -57,7 +57,7 @@ mod test {
 			.detail
 			.clone()
 			.xpect_eq(
-				"2 open (1 fact, 1 decision, 0 unsorted): docs/brand.md:17, docs/product.md:17",
+				"2 open (1 decision, 1 claim, 0 unsorted): docs/brand.md:17, docs/product.md:17",
 			);
 		summary.rubrics[0].id.to_string().xpect_eq("acme_biz/owner");
 		fixture
@@ -69,7 +69,7 @@ mod test {
 			.xpect_contains(
 				"| `acme_course/01-business-plan` | 2 | 0 | 0 | 2 |",
 			)
-			.xpect_contains("- `structure.no-open-asks` needs 2, check fails");
+			.xpect_contains("- `structure.no-open-todos` needs 2, check fails");
 		// a tool reads the stored form
 		MediaType::Json
 			.deserialize::<Results>(

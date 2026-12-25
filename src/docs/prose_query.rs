@@ -18,7 +18,8 @@ use beet::prelude::*;
 ///   slug [`Address::slug`] of its heading's words.
 /// - **Data blocks**: every `pre > code` whose `data-info` names a block,
 ///   `csv price-list`, at any depth.
-/// - **Asks**: every `TODO(ask ..)` in a paragraph's words.
+/// - **Todos**: every `TODO(..)` and `TODO: ..` in a paragraph's words or a data
+///   block's cells.
 /// - **Frontmatter**: the root's [`DocMeta`], from a markdown file's
 ///   frontmatter or a Word file's core properties.
 #[derive(SystemParam)]
@@ -176,25 +177,27 @@ impl ProseQuery<'_, '_> {
 			.collect()
 	}
 
-	/// Every ask in the document's paragraphs, in order, each with its line
-	/// and its section.
-	pub fn asks(&self, root: Entity) -> Vec<Ask> {
-		let mut asks = Vec::new();
+	/// Every todo in the document's paragraphs and named data blocks, in
+	/// order, each with its line and its section.
+	pub fn todos(&self, root: Entity) -> Vec<Todo> {
+		let mut todos = Vec::new();
 		for block in self.paragraphs(root) {
 			let start = self.line(root, block);
 			for (offset, line) in self.text.text(block).split('\n').enumerate()
 			{
-				for (kind, question) in Ask::find_all(line) {
-					asks.push(Ask {
+				for (kind, text) in Todo::find_all(line) {
+					todos.push(Todo {
 						kind,
-						text: question,
+						text,
 						line: start + offset as u32,
 						section: self.section_of(root, block),
 					});
 				}
 			}
 		}
-		asks
+		todos.extend(self.data_blocks(root).iter().flat_map(DataBlock::todos));
+		todos.sort_by_key(|todo| todo.line);
+		todos
 	}
 
 	/// The lines of the document's paragraphs holding a sentence that speaks

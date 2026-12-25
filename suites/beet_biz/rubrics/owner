@@ -92,7 +92,7 @@
           "level": 2
         },
         {
-          "eval": "structure.no-open-asks",
+          "eval": "structure.no-open-todos",
           "level": 2
         },
         {
@@ -150,7 +150,7 @@
       ],
       "example": null,
       "label": "whole",
-      "prose": "The shape of `docs/` before any of it is read: every document present and opening with a summary, every document carrying its frontmatter, the index titled and taglined with the brand document agreeing on both, every section list exactly the outline's, every data block defined once under its anchor with its columns, and no ask left open. All checked by `eval/results`; a failure here is fixed before anything is graded.",
+      "prose": "The shape of `docs/` before any of it is read: every document present and opening with a summary, every document carrying its frontmatter, the index titled and taglined with the brand document agreeing on both, every section list exactly the outline's, every data block defined once under its anchor with its columns, and no todo left open. All checked by `eval/results`; a failure here is fixed before anything is graded.",
       "sections": [],
       "sent_back_when": [],
       "structural": [],

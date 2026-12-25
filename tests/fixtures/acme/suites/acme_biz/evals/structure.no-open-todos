@@ -1,11 +1,11 @@
 {
   "anchor": null,
-  "id": "structure.no-open-asks",
+  "id": "structure.no-open-todos",
   "levels": {
     "Binary": {
       "check": {
         "params": {},
-        "route": "asks"
+        "route": "todos"
       }
     }
   },
@@ -13,5 +13,5 @@
   "sources": [
     "acme:outline"
   ],
-  "statement": "No ask remains open anywhere under the documents directory."
+  "statement": "No todo remains open anywhere under the documents directory."
 }

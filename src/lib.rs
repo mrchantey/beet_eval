@@ -14,7 +14,7 @@
 //!   [`SuiteManifest`](prelude::SuiteManifest) or a
 //!   [`Workspace`](prelude::Workspace) manifest.
 //! - [`docs`]: the first subject, documents as markdown or Word files with
-//!   frontmatter, sections, csv data blocks and asks, read through beet's
+//!   frontmatter, sections, csv data blocks and todos, read through beet's
 //!   media parse and laid out by a document suite's
 //!   [`Outline`](prelude::Outline), and the params of the check kinds that
 //!   decide their shape.

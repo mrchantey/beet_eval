@@ -11,7 +11,7 @@ pub struct CoachAction {
 	/// What the move establishes, one sentence.
 	pub statement: String,
 	/// The question the coach asks.
-	pub ask: String,
+	pub question: String,
 	/// When an answer is enough to stop pushing.
 	pub push_until: String,
 	/// Answers that mean push again.

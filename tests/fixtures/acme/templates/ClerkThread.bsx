@@ -9,10 +9,10 @@ the whole workspace to write, then the owner's answer.
 		<CreateActor id=3 name="Clerk" kind="Agent" {MockPostStreamer{script:[
 			Call{tool:"eval/results", arguments:{}},
 			Call{tool:"edit-text", arguments:{path:"docs/product.md", edits:[{
-				old_text:"TODO(ask decision: monthly or per weekend?)",
+				old_text:"TODO(decision: monthly or per weekend?)",
 				new_text:"We charge per weekend, so a trader pays only for the weekends they trade.",
 			}]}},
-			Text("1. next said write product: the pricing ask was open.\n2. Wrote the pricing of docs/product.md.\n3. No asks wait on the owner."),
+			Text("1. next said write product: the pricing decision was open.\n2. Wrote the pricing of docs/product.md.\n3. No todos wait on the owner."),
 		]}}>
 			<Router>
 				<StoreToolset/>

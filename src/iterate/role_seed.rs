@@ -119,7 +119,7 @@ mod test {
 			.await
 			.xpect_contains("We charge per weekend")
 			.xnot()
-			.xpect_contains("TODO(ask");
+			.xpect_contains("TODO(decision");
 		Fixture::over(store.clone())
 			.ok("eval/next")
 			.await

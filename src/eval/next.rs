@@ -10,26 +10,27 @@ use beet::prelude::*;
 /// 1. [`Scaffold`](NextVerb::Scaffold) when no document of the outline exists.
 /// 2. [`Write`](NextVerb::Write) the first missing document, then the document
 ///    failing the most shape checks: shape before substance.
-/// 3. [`Write`](NextVerb::Write) the first document holding a decision ask
+/// 3. [`Write`](NextVerb::Write) the first document holding a decision
 ///    in a section no claim's blocks name, so the clerk adds the section to
 ///    the claim it rests on, or raises one when none does: a decision is the
 ///    coach's to challenge, and the coach only ever holds claims. The lead's
-///    asks are its summary, resting on its sections' claims.
-/// 4. [`Write`](NextVerb::Write) the first document holding an unsorted ask,
-///    so the clerk sorts each into a fact or a decision: a scaffold's asks
-///    name no kind, and a decision left unsorted never reaches the coach.
+///    todos are its summary, resting on its sections' claims.
+/// 4. [`Write`](NextVerb::Write) the first document holding an unsorted todo,
+///    so the clerk sorts each into a decision or a claim: a scaffold's
+///    todos name no kind, and a decision left unsorted never reaches the
+///    coach.
 ///    A document sorted is claimed before the next is sorted.
 /// 5. [`Coach`](NextVerb::Coach) the claim [`Claim::pick`] picks, the root
 ///    of the plan first, when the register holds a fatal claim at evidence 0
 ///    or 1.
-/// 6. [`Grade`](NextVerb::Grade) every document written with no asks open but
+/// 6. [`Grade`](NextVerb::Grade) every document written with no todos open but
 ///    ungraded, or graded before its last `updated`.
 /// 7. [`Build`](NextVerb::Build) the first reader rubric fully met, with a
 ///    [`RenderSpec`] and nothing built for it, whose answers are unwritten or
 ///    approved ([`FormStage`]): the builder writes the answers of the one and
 ///    builds the other. A form whose answers await review waits for a person.
-/// 8. [`Write`](NextVerb::Write) the document with the most open asks and the
-///    widest gap to the owner rubric, weighing an ask as two levels.
+/// 8. [`Write`](NextVerb::Write) the document with the most open todos and the
+///    widest gap to the owner rubric, weighing a todo as two levels.
 /// 9. [`Done`](NextVerb::Done) when nothing is left.
 #[derive(Debug, Clone, PartialEq, Reflect, Serialize, Deserialize)]
 pub struct NextStep {
@@ -49,7 +50,7 @@ pub struct NextStep {
 
 impl NextStep {
 	/// The triage over one run: the documents of the outline in order, each
-	/// weighed by its asks, its shape failures, its gaps to the owner and the
+	/// weighed by its todos, its shape failures, its gaps to the owner and the
 	/// reader rubrics and its grading, then the unit of work by the order
 	/// above. `forms` names how far each rubric's form has come.
 	pub fn compute(
@@ -71,7 +72,7 @@ impl NextStep {
 		let anchored_in = |eval: &Eval, name: &str| {
 			eval.anchor_or_namespace().document_name() == name
 		};
-		let asks = documents.asks();
+		let todos = documents.todos();
 		let claims = workspace.claims();
 		// each document's presence and last substantive edit
 		let read = outline
@@ -140,32 +141,32 @@ impl NextStep {
 						}
 						_ => false,
 					};
-				let open = asks
+				let open = todos
 					.iter()
 					.filter(|(document, _)| {
 						DocumentSet::top_level(document) == name
 					})
-					.map(|(_, ask)| ask)
+					.map(|(_, todo)| todo)
 					.collect::<Vec<_>>();
 				let decisions = open
 					.iter()
-					.filter(|ask| ask.kind == AskKind::Decision)
+					.filter(|todo| todo.kind == TodoKind::Decision)
 					.collect::<Vec<_>>();
 				DocumentRow {
 					document: spec.name.clone(),
 					present,
-					asks: open.len() as u32,
+					todos: open.len() as u32,
 					unsorted: open
 						.iter()
-						.filter(|ask| ask.kind == AskKind::Unsorted)
+						.filter(|todo| todo.kind == TodoKind::Unsorted)
 						.count() as u32,
 					decisions: decisions.len() as u32,
-					// the lead's asks are its summary, drawn from the
+					// the lead's todos are its summary, drawn from the
 					// sections and resting on their claims
 					unclaimed: decisions
 						.iter()
-						.filter(|ask| {
-							ask.section.as_deref().is_some_and(|section| {
+						.filter(|todo| {
+							todo.section.as_deref().is_some_and(|section| {
 								!claims.iter().any(|claim| {
 									claim.rests_in(name, Some(section))
 								})
@@ -272,7 +273,7 @@ impl NextStep {
 				NextVerb::Write,
 				vec![row.document.clone()],
 				format!(
-					"{docs}/{} holds {} decision ask(s) in sections no claim names: \
+					"{docs}/{} holds {} decision(s) in sections no claim names: \
 					 add each section to the claim it rests on with `eval/put`, or \
 					 raise a claim when none does.",
 					row.document, row.unclaimed
@@ -284,9 +285,10 @@ impl NextStep {
 				NextVerb::Write,
 				vec![row.document.clone()],
 				format!(
-					"{docs}/{} holds {} unsorted ask(s): sort each into a fact a \
-					 source could answer or a decision only the owner can make, \
-					 and raise each decision as a claim for the coach.",
+					"{docs}/{} holds {} unsorted todo(s): sort each into a decision only the \
+					 owner can make or a claim, true or false whatever they choose, \
+					 and add each decision to the register's claim it rests on for \
+					 the coach.",
 					row.document, row.unsorted
 				),
 			);
@@ -310,7 +312,7 @@ impl NextStep {
 		let to_grade =
 			rows.iter()
 				.filter(|row| {
-					row.asks == 0
+					row.todos == 0
 						&& row.judged > 0 && (row.graded < row.judged || row.stale)
 				})
 				.collect::<Vec<_>>();
@@ -326,13 +328,13 @@ impl NextStep {
 							.unwrap_or_default()
 					),
 					false if row.graded > 0 => format!(
-						"{} is written with no asks open and {} of {} evals ungraded",
+						"{} is written with no todos open and {} of {} evals ungraded",
 						row.document,
 						row.judged - row.graded,
 						row.judged
 					),
 					false => format!(
-						"{} is written with no asks open and ungraded",
+						"{} is written with no todos open and ungraded",
 						row.document
 					),
 				})
@@ -410,7 +412,7 @@ impl NextStep {
 		}
 		let mut scored = rows
 			.iter()
-			.map(|row| (row, row.asks * 2 + row.owner_gap))
+			.map(|row| (row, row.todos * 2 + row.owner_gap))
 			.collect::<Vec<_>>();
 		scored.sort_by_key(|(_, score)| std::cmp::Reverse(*score));
 		match scored.first() {
@@ -423,9 +425,9 @@ impl NextStep {
 					NextVerb::Write,
 					vec![row.document.clone()],
 					format!(
-						"{} ask(s) open and an owner gap of {}{reader}, the most of any \
+						"{} todo(s) open and an owner gap of {}{reader}, the most of any \
 						 document.{reviewing}",
-						row.asks, row.owner_gap
+						row.todos, row.owner_gap
 					),
 				)
 			}
@@ -433,7 +435,7 @@ impl NextStep {
 				NextVerb::Done,
 				Vec::new(),
 				format!(
-					"no asks open, every owner citation met, every ready form built.{reviewing}"
+					"no todos open, every owner citation met, every ready form built.{reviewing}"
 				),
 			),
 		}
@@ -464,7 +466,7 @@ pub fn NextReport(#[prop(required)] step: NextStep) -> impl Bundle {
 				<tr>
 					<td>{row.document.to_string()}</td>
 					<td>{present}</td>
-					<td>{row.asks.to_string()}</td>
+					<td>{row.todos.to_string()}</td>
 					<td>{format!("{}/{}/{}", row.unsorted, row.decisions, row.unclaimed)}</td>
 					<td>{row.shape_failures.len().to_string()}</td>
 					<td>{row.owner_gap.to_string()}</td>
@@ -495,7 +497,7 @@ pub fn NextReport(#[prop(required)] step: NextStep) -> impl Bundle {
 		<h2>"Documents"</h2>
 		<table>
 			<tr>
-				<th>"Document"</th><th>"Present"</th><th>"Asks"</th><th>"Unsorted/decisions/unclaimed"</th><th>"Shape failures"</th>
+				<th>"Document"</th><th>"Present"</th><th>"Todos"</th><th>"Unsorted/decisions/unclaimed"</th><th>"Shape failures"</th>
 				<th>"Owner gap"</th><th>"Reader gap"</th><th>"Graded"</th><th>"Updated"</th>
 			</tr>
 			{documents}
@@ -513,7 +515,7 @@ pub fn NextReport(#[prop(required)] step: NextStep) -> impl Bundle {
 	Debug, Clone, Copy, PartialEq, Eq, Reflect, Serialize, Deserialize,
 )]
 pub enum NextVerb {
-	/// `eval/new` lays out the documents from the outline, every body an ask.
+	/// `eval/new` lays out the documents from the outline, every body a todo.
 	Scaffold,
 	/// The clerk writes a document from the sources and the owner's answers.
 	Write,
@@ -548,8 +550,8 @@ pub struct DocumentRow {
 	pub document: SmolStr,
 	/// Whether it exists, as a file or a directory with an index.
 	pub present: bool,
-	/// The asks open in it and its children.
-	pub asks: u32,
+	/// The todos open in it and its children.
+	pub todos: u32,
 	/// Of those, the ones naming no kind, for the clerk to sort.
 	pub unsorted: u32,
 	/// Of those, the decisions, which only the owner can answer.

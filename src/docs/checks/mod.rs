@@ -15,15 +15,15 @@
 //! | [`H1Check`] | [`H1CheckParams`] | the first block after the frontmatter is a level one heading |
 //! | [`TaglineCheck`] | [`TaglineCheckParams`] | one emphasised line stands alone beneath the title |
 //! | [`SummaryCheck`] | [`SummaryCheckParams`] | every document has a paragraph between its title, or tagline, and its first `##` |
-//! | [`AgreesCheck`] | [`AgreesCheckParams`] | the document's title or tagline appears verbatim in the section that owns it, or both are still open asks |
-//! | [`AsksCheck`] | [`AsksCheckParams`] | no ask is open anywhere under the documents directory |
+//! | [`AgreesCheck`] | [`AgreesCheckParams`] | the document's title or tagline appears verbatim in the section that owns it, or both are still open todos |
+//! | [`TodosCheck`] | [`TodosCheckParams`] | no todo is open anywhere under the documents directory |
 //! | [`SectionsCheck`] | [`SectionsCheckParams`] | the document's `##` headings are exactly these, in order |
 //! | [`SourceTalkCheck`] | [`SourceTalkCheckParams`] | no paragraph of the documents speaks of what their sources hold or lack |
 //! | [`BlockCheck`] | [`BlockCheckParams`] | the named `csv` block is defined once, under its section, with exactly these columns, each typed cell of its type |
 //!
 //! A verdict lays a failure at the documents whose shape it concerns, which
-//! the triage counts as shape failures; an open ask is laid at none, since
-//! the triage counts asks on their own.
+//! the triage counts as shape failures; an open todo is laid at none, since
+//! the triage counts todos on their own.
 //!
 //! A route takes its params type whole, `Params<SectionsCheckParams>`, so its
 //! signature is the kind's only declaration: `--help` lists it, a strict
@@ -40,7 +40,6 @@
 //! check's section naming a document or a section the outline does not
 //! declare, so the outline's sections stay the one list of addresses.
 mod agrees;
-mod asks;
 mod block;
 mod document;
 mod frontmatter;
@@ -49,8 +48,8 @@ mod sections;
 mod source_talk;
 mod summary;
 mod tagline;
+mod todos;
 pub use agrees::*;
-pub use asks::*;
 pub use block::*;
 pub use document::*;
 pub use frontmatter::*;
@@ -59,6 +58,7 @@ pub use sections::*;
 pub use source_talk::*;
 pub use summary::*;
 pub use tagline::*;
+pub use todos::*;
 
 use crate::prelude::*;
 use beet::prelude::*;
@@ -79,7 +79,7 @@ pub fn CheckRoutes() -> impl Bundle {
 		route::new("summary", SummaryCheck),
 		route::new("source-talk", SourceTalkCheck),
 		route::new("agrees", AgreesCheck),
-		route::new("asks", AsksCheck),
+		route::new("todos", TodosCheck),
 		route::new("sections", SectionsCheck),
 		route::new("block", BlockCheck),
 	]
@@ -129,7 +129,7 @@ mod test {
 
 	/// The brand document written in Word rather than markdown passes and
 	/// fails every check alike: its title and sections by their heading
-	/// styles, its tagline's agreement by its emphasis, its open ask by its
+	/// styles, its tagline's agreement by its emphasis, its open todo by its
 	/// words. Only its frontmatter differs, a Word file's being its core
 	/// properties, which this one gives a title alone.
 	#[beet::test]
@@ -152,7 +152,7 @@ mod test {
 					 <w:p><w:r><w:t xml:space=\"preserve\">Acme Stalls, </w:t></w:r>\
 					 <w:r><w:rPr><w:i/></w:rPr><w:t>Stalls that come fitted</w:t></w:r><w:r><w:t>.</w:t></w:r></w:p>\
 					 <w:p><w:pPr><w:pStyle w:val=\"Heading2\"/></w:pPr><w:r><w:t>Voice</w:t></w:r></w:p>\
-					 <w:p><w:r><w:t>TODO(ask): how plain or playful the voice is.</w:t></w:r></w:p>",
+					 <w:p><w:r><w:t>TODO: how plain or playful the voice is.</w:t></w:r></w:p>",
 				)
 				.with_properties("<dc:title>Brand</dc:title>")
 				.bytes()
@@ -176,7 +176,7 @@ mod test {
 			}
 		}
 		word.iter()
-			.find(|check| check.eval.slug() == "no-open-asks")
+			.find(|check| check.eval.slug() == "no-open-todos")
 			.unwrap()
 			.detail
 			.clone()

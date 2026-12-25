@@ -108,7 +108,7 @@ impl CheckRef {
 
 /// What a check route answers, as JSON: whether its eval passes, what it
 /// found, and the documents whose shape a failure is laid at, which the
-/// triage reads. An open ask is no shape failure, counted on its own.
+/// triage reads. An open todo is no shape failure, counted on its own.
 #[derive(Debug, Clone, PartialEq, Reflect, Serialize, Deserialize)]
 pub struct CheckVerdict {
 	/// Whether the check passed.

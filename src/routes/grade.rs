@@ -5,7 +5,7 @@ use beet::prelude::*;
 /// `eval/grade`: writes one [`Grade`] to the results' `grades` table, dated
 /// today, replacing any earlier grade of the eval. Refused unless the eval
 /// is known and judged, the level is one it admits and at most 1 where an
-/// ask is open, and the evidence, required above 0, is at most twenty-five
+/// todo is open, and the evidence, required above 0, is at most twenty-five
 /// words and verbatim from the anchored text, whitespace aside, as it is
 /// written or as a reader reads it, emphasis and all markup aside.
 #[action]
@@ -124,17 +124,17 @@ impl Grading {
 				}
 			})
 			.unwrap_or_default();
-		let open_ask = document.as_ref().is_some_and(|document| {
+		let open_todo = document.as_ref().is_some_and(|document| {
 			documents
-				.query(|query| query.asks(document.root))
+				.query(|query| query.todos(document.root))
 				.iter()
-				.any(|ask| match anchor.section() {
-					Some(slug) => ask.section.as_deref() == Some(slug),
+				.any(|todo| match anchor.section() {
+					Some(slug) => todo.section.as_deref() == Some(slug),
 					None => true,
 				})
 		});
-		if open_ask && level > EvalLevel::STATED {
-			bevybail!("{anchor} has an ask open, so {id} is graded at most 1");
+		if open_todo && level > EvalLevel::STATED {
+			bevybail!("{anchor} has a todo open, so {id} is graded at most 1");
 		}
 		let evidence = self
 			.evidence

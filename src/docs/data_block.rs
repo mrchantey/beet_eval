@@ -1,3 +1,4 @@
+use crate::prelude::*;
 use beet::prelude::*;
 
 /// A fenced block named in its info string, `csv <name>` for a table and
@@ -54,6 +55,32 @@ impl DataBlock {
 			rows,
 			text,
 		}
+	}
+
+	/// Every todo in its body, in order, a `csv` block's read a cell at a time
+	/// so one never runs into the next cell.
+	pub fn todos(&self) -> Vec<Todo> {
+		self.text
+			.split('\n')
+			.enumerate()
+			.flat_map(|(offset, line)| {
+				let cells = match self.format {
+					BlockFormat::Csv => Self::csv_line(line),
+					BlockFormat::Json => vec![line.to_string()],
+				};
+				cells
+					.iter()
+					.flat_map(|cell| Todo::find_all(cell))
+					.map(|(kind, text)| Todo {
+						kind,
+						text,
+						// the body opens on the line after its fence
+						line: self.line + 1 + offset as u32,
+						section: self.section.clone(),
+					})
+					.collect::<Vec<_>>()
+			})
+			.collect()
 	}
 
 	/// A fence's info string as a named block, `csv <name>` or `json <name>`,

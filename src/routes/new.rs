@@ -5,7 +5,7 @@ use beet::prelude::*;
 /// `eval/new <name> <author>`: lays out the documents directory from the
 /// outline, one file per document with its frontmatter, title and every
 /// section, an empty data block under each section that owns one, a tagline
-/// line where a check asks for one, and an ask in every body, so `check/asks`
+/// line where a check asks for one, and a todo in every body, so `check/todos`
 /// fails until the clerk has been through. Refuses a directory that is not
 /// empty.
 #[action]
@@ -129,9 +129,9 @@ pub struct ScaffoldBlock {
 	pub header: String,
 }
 
-/// A document as `eval/new` lays it out: its title, an ask for its tagline
-/// where a check asks for one, an ask for its summary, and every section with
-/// an ask and the empty data blocks it owns, so `check/asks` fails until the
+/// A document as `eval/new` lays it out: its title, a todo for its tagline
+/// where a check asks for one, a todo for its summary, and every section with
+/// a todo and the empty data blocks it owns, so `check/todos` fails until the
 /// clerk has been through.
 #[template]
 pub fn ScaffoldDocument(
@@ -140,8 +140,7 @@ pub fn ScaffoldDocument(
 	tagline: bool,
 	sections: Vec<ScaffoldSection>,
 ) -> impl Bundle {
-	let tagline =
-		tagline.then(|| rsx! { <p><em>"TODO(ask): the tagline"</em></p> });
+	let tagline = tagline.then(|| rsx! { <p><em>"TODO: the tagline"</em></p> });
 	let sections = sections
 		.iter()
 		.map(|section| {
@@ -160,7 +159,7 @@ pub fn ScaffoldDocument(
 				.collect::<Vec<_>>();
 			rsx! {
 				<h2>{section.heading.to_string()}</h2>
-				<p>{format!("TODO(ask): {}.", section.heading)}</p>
+				<p>{format!("TODO: {}.", section.heading)}</p>
 				{blocks}
 			}
 		})
@@ -168,7 +167,7 @@ pub fn ScaffoldDocument(
 	rsx! {
 		<h1>{title}</h1>
 		{tagline}
-		<p>{format!("TODO(ask): the summary paragraph of {name}, its conclusions in a few sentences.")}</p>
+		<p>{format!("TODO: the summary paragraph of {name}, its conclusions in a few sentences.")}</p>
 		{sections}
 	}
 }
@@ -205,16 +204,16 @@ mod test {
 		let today = Date::today();
 		fixture.read("docs/index.md").await.xpect_eq(format!(
 			"+++\ncreated = \"{today}\"\nupdated = \"{today}\"\nauthors = [\"Ada Lovelace\"]\n+++\n\n# Acme Stalls\n\n\
-			 *TODO(ask): the tagline*\n\n\
-			 TODO(ask): the summary paragraph of index, its conclusions in a few sentences.\n\n\
-			 ## Mission\n\nTODO(ask): Mission.\n\n## Documents\n\nTODO(ask): Documents.\n"
+			 *TODO: the tagline*\n\n\
+			 TODO: the summary paragraph of index, its conclusions in a few sentences.\n\n\
+			 ## Mission\n\nTODO: Mission.\n\n## Documents\n\nTODO: Documents.\n"
 		));
 		fixture
 			.read("docs/product.md")
 			.await
-			.xpect_contains("## Pricing\n\nTODO(ask): Pricing.\n\n```csv price-list\nline,price_ex_gst\n```\n");
+			.xpect_contains("## Pricing\n\nTODO: Pricing.\n\n```csv price-list\nline,price_ex_gst\n```\n");
 		// the scaffold has every shape but the brand document's name, which
-		// is still an ask under a decided title
+		// is still a todo under a decided title
 		fixture
 			.ok("eval/results")
 			.await

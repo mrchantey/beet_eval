@@ -545,7 +545,7 @@ mod test {
 		fixture
 			.read("docs/product.md")
 			.await
-			.xpect_contains("TODO(ask decision: monthly or per weekend?)");
+			.xpect_contains("TODO(decision: monthly or per weekend?)");
 		entry
 			.store
 			.exists(&fwd_path!("suites/acme/assets/docs/brand.md"))
@@ -584,7 +584,7 @@ mod test {
 			.xpect_eq(ClaimStatus::Open);
 	}
 
-	/// A decision ask no claim names is the clerk's to raise, so `next` names
+	/// A decision no claim names is the clerk's to raise, so `next` names
 	/// a write; once raised, the coach holds the claim.
 	#[beet::test]
 	async fn a_decision_ask_is_raised_then_coached() {
@@ -593,7 +593,7 @@ mod test {
 			.ok("eval/next")
 			.await
 			.xpect_starts_with("## Next: write product")
-			.xpect_contains("1 decision ask(s) in sections no claim names");
+			.xpect_contains("1 decision(s) in sections no claim names");
 		fixture.answer(Fixture::raise_claim()).await.0.xpect_true();
 		fixture
 			.ok("eval/next")

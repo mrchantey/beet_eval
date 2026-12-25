@@ -64,7 +64,7 @@
           "level": 2
         },
         {
-          "eval": "structure.no-open-asks",
+          "eval": "structure.no-open-todos",
           "level": 2
         }
       ],

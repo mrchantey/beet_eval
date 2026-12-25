@@ -11,7 +11,7 @@ the clerk and builder each continuing their thread about one target and the
 grader judging fresh every time.
 
 Run it against a copy, since the roles write the workspace: the clerk answers
-the pricing ask in `docs/product.md`, the grader grades the product (and is
+the pricing decision in `docs/product.md`, the grader grades the product (and is
 refused once, on a write its tools do not hold, and once on a quote the page
 does not hold), and the builder fills the course's business plan into `dist/`.
 Once the register holds a fatal claim at evidence 0 or 1, `next` names a

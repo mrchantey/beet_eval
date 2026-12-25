@@ -49,7 +49,7 @@ mod test {
 			.ok("eval/next")
 			.await
 			.xpect_starts_with(
-				"## Next: write product\n\ndocs/product holds 1 decision ask(s) in sections no claim names: add each section to the claim it rests on with `eval/put`, or raise a claim when none does.\n",
+				"## Next: write product\n\ndocs/product holds 1 decision(s) in sections no claim names: add each section to the claim it rests on with `eval/put`, or raise a claim when none does.\n",
 			)
 			.xpect_contains(
 				"| product | yes | 1 | 0/1/1 | 0 | 11 | 4 | 0/4 | 2026-10-04 |",
@@ -87,20 +87,21 @@ mod test {
 			.xpect_contains("Shape before substance.");
 	}
 
-	/// An unsorted ask, as a scaffold writes it, is sorted once every sorted
+	/// An unsorted todo, as a scaffold writes it, is sorted once every sorted
 	/// decision is claimed: a decision left unsorted never reaches the coach.
 	#[beet::test]
-	async fn unsorted_asks_are_sorted_after_claims() {
+	async fn unsorted_todos_are_sorted_after_claims() {
 		let mut fixture = Fixture::new().await;
-		fixture.ok("eval/next").await.xpect_contains(
-			"holds 1 decision ask(s) in sections no claim names",
-		);
+		fixture
+			.ok("eval/next")
+			.await
+			.xpect_contains("holds 1 decision(s) in sections no claim names");
 		let product = fixture.read("docs/product.md").await;
 		fixture
 			.store
 			.insert(
 				&fwd_path!("docs/product.md"),
-				product.replace("TODO(ask decision:", "TODO(ask fact:"),
+				product.replace("TODO(decision:", "TODO(claim:"),
 			)
 			.await
 			.unwrap();
@@ -110,8 +111,8 @@ mod test {
 			.insert(
 				&fwd_path!("docs/brand.md"),
 				brand.replace(
-					"TODO(ask fact: how plain or playful the voice is.)",
-					"TODO(ask): how plain or playful the voice is.",
+					"TODO(claim: how plain or playful the voice is.)",
+					"TODO: how plain or playful the voice is.",
 				),
 			)
 			.await
@@ -120,7 +121,7 @@ mod test {
 			.ok("eval/next")
 			.await
 			.xpect_starts_with(
-				"## Next: write brand\n\ndocs/brand holds 1 unsorted ask(s)",
+				"## Next: write brand\n\ndocs/brand holds 1 unsorted todo(s)",
 			)
 			.xpect_contains("| brand | yes | 1 | 1/0/0 |");
 	}
@@ -135,7 +136,7 @@ mod test {
 			.store
 			.insert(
 				&fwd_path!("docs/product.md"),
-				product.replace("TODO(ask decision:", "TODO(ask fact:"),
+				product.replace("TODO(decision:", "TODO(claim:"),
 			)
 			.await
 			.unwrap();
@@ -146,7 +147,7 @@ mod test {
 				&fwd_path!("docs/brand.md"),
 				brand.replace(
 					"The name is Acme Stalls,",
-					"TODO(ask decision: the conclusions.) The name is Acme Stalls,",
+					"TODO(decision: the conclusions.) The name is Acme Stalls,",
 				),
 			)
 			.await

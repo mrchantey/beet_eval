@@ -1,9 +1,9 @@
 {
-  "ask": "For this to work, what has to be true about customers, price and cost that you have not yet seen with your own eyes?",
   "bad": "Owner: if we get the customers, the rest follows. Coach: then focus on getting customers.",
   "good": "Owner: if we get the customers, the rest follows. Coach: what has to be true for that: how many a week, at what price, at what cost to reach each one? Which of those have you seen?",
   "id": "diagnose",
   "push_until": "The owner lists the conditions, each one written to the register as a claim with its stakes.",
+  "question": "For this to work, what has to be true about customers, price and cost that you have not yet seen with your own eyes?",
   "red_flags": [
     "It all just works.",
     "The numbers will sort themselves out."

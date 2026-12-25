@@ -77,15 +77,15 @@ impl AgreesCheckParams {
 				documents.path_of(&owner)
 			));
 		};
-		let undecided = !Ask::find_all(&text).is_empty()
-			&& !Ask::find_all(&body).is_empty();
+		let undecided = !Todo::find_all(&text).is_empty()
+			&& !Todo::find_all(&body).is_empty();
 		match body.contains(text.as_str()) {
 			true => CheckVerdict::pass(format!(
 				"\"{text}\" appears under {}",
 				self.section
 			)),
 			false if undecided => CheckVerdict::pass(format!(
-				"undecided: \"{text}\" and {} both carry an open ask",
+				"undecided: \"{text}\" and {} both carry an open todo",
 				self.section
 			)),
 			false => fail(format!("\"{text}\" is not under {}", self.section)),
@@ -95,8 +95,8 @@ impl AgreesCheckParams {
 
 /// `check/agrees`: passes when the document's title or tagline appears
 /// verbatim, emphasis aside, in the section of the document that owns it, or
-/// when the part is still an open ask and the section carries one too, so an
-/// undecided value is reported by `check/asks` alone. The index is the source
+/// when the part is still an open todo and the section carries one too, so an
+/// undecided value is reported by `check/todos` alone. The index is the source
 /// of truth for both.
 #[action]
 #[derive(Default, Component, Reflect)]

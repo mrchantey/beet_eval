@@ -109,14 +109,14 @@ impl NextUnit {
 	}
 
 	/// Why the loop stops on `step` taken again unchanged: a document's
-	/// asks left open are the owner's, so a write names the document's
+	/// todos left open are the owner's, so a write names the document's
 	/// interview.
 	pub fn unchanged(step: &NextStep) -> String {
 		let decision = Self::decision(step);
 		match (&step.verb, step.targets.first()) {
 			(NextVerb::Write, Some(document)) => format!(
 				"`{decision}` again, and the last unit changed nothing it reads: \
-				 its open asks wait on the owner, in the sitting `interview/{document}`"
+				 its open todos wait on the owner, in the sitting `interview/{document}`"
 			),
 			_ => format!(
 				"`{decision}` again, and the last unit changed nothing it reads: \
