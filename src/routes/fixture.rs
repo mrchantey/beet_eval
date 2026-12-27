@@ -448,7 +448,11 @@ impl FixtureEntry {
 			.until(self.router, async move |router| {
 				let surface = router
 					.world()
-					.spawn(PageHost::open(router.id(), url, UVec2::new(80, 24)))
+					.spawn(PageHost::open(
+						router.id(),
+						url,
+						DoubleBuffer::new(UVec2::new(80, 24)),
+					))
 					.await;
 				let page = PageHost::bound_page(&surface).await?;
 				Ok::<_, BevyError>((surface.id(), page))
