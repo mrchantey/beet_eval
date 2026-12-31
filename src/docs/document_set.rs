@@ -33,13 +33,23 @@ pub struct DocumentFile {
 	pub problems: Vec<String>,
 }
 
+impl DocumentFile {
+	/// Whether the file is a Word one, its frontmatter its core properties.
+	pub fn is_word(&self) -> bool {
+		self.file.extension() == Some(DocumentSet::WORD)
+	}
+}
+
 impl DocumentSet {
+	/// The extension of a Word file.
+	const WORD: &str = "docx";
+
 	/// The [`DocMeta`] keys every document's frontmatter carries, in the order
 	/// a document writes them.
 	pub const META_KEYS: [&str; 3] = ["created", "updated", "authors"];
 
 	/// The extensions of the files a documents directory holds documents in.
-	const EXTENSIONS: [&str; 2] = ["md", "docx"];
+	const EXTENSIONS: [&str; 2] = ["md", Self::WORD];
 
 	/// Reads every document of `store`, the documents directory the
 	/// workspace names `dir`; an absent directory is an empty set.

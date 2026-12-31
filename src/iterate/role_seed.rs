@@ -308,7 +308,7 @@ mod test {
 			units[0]
 				.0
 				.spawned_by()
-				.xpect_eq(Some(&PostRef::new(loop_thread.id(), decision.id())));
+				.xpect_eq(Some(&loop_thread.post_path(decision.id()).unwrap()));
 		}
 		// a second run is the Loop actor's second join of the same journal
 		let looper = decisions[0].author().clone();

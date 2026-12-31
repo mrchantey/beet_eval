@@ -162,9 +162,9 @@ pub(crate) fn hear_replies(
 				.filter(|post| {
 					post.is::<PostText>()
 						&& post.status() == PostStatus::Completed
-						&& records.actor(post.author()).is_ok_and(|actor| {
-							actor.kind() == ThreadActorKind::Agent
-						})
+						&& records
+							.actor(post.author())
+							.is_ok_and(|actor| actor.role() == ActorRole::Agent)
 				})
 				.map(LoadedPost::id)
 		});

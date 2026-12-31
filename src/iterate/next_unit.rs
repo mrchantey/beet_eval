@@ -94,7 +94,7 @@ impl NextUnit {
 		info!("next: {path}");
 		let request = match &decision {
 			Some(post) => {
-				Request::get(&path).with_param("spawned-by", &post.to_string())
+				Request::get(&path).with_param("spawned-by", post.as_str())
 			}
 			None => Request::get(&path),
 		};
@@ -141,17 +141,23 @@ impl NextUnit {
 	}
 
 	/// Append `step`'s decision to the thread `caller` runs in, by the actor
-	/// running this turn, answering the post: none outside a thread.
+	/// running this turn, answering the path of the post's document: none
+	/// outside a thread.
 	async fn decide(
 		caller: &AsyncEntity,
 		step: &NextStep,
-	) -> Result<Option<PostRef>> {
+	) -> Result<Option<DocPath>> {
 		let decision = Self::decision(step);
 		caller
-			.with_state::<(ThreadRecordsQuery, Query<&ChildOf>, Query<&ActorRef>), _>(
+			.with_state::<(
+				ThreadRecordsQuery,
+				Query<&Thread>,
+				Query<&ChildOf>,
+				Query<&ActorRef>,
+			), _>(
 				move |entity,
-				      (mut thread_records, parents, actors)|
-				      -> Result<Option<PostRef>> {
+				      (mut thread_records, threads, parents, actors)|
+				      -> Result<Option<DocPath>> {
 					let Some(actor) = parents
 						.iter_ancestors_inclusive(entity)
 						.find_map(|ancestor| actors.get(ancestor).ok())
@@ -167,7 +173,10 @@ impl NextUnit {
 					);
 					let id = post.id();
 					thread_records.push_post(entity, post)?;
-					PostRef::new(thread, id).xsome().xok()
+					threads
+						.get(thread_records.thread_entity(entity)?)?
+						.post_path(id)
+						.map(Some)
 				},
 			)
 			.await?

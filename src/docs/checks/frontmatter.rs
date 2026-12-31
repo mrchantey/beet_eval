@@ -23,7 +23,7 @@ impl FrontmatterCheckParams {
 			let meta = document.as_ref().and_then(|document| {
 				documents.query(|query| query.meta(document.root).cloned())
 			});
-			let problem = match document {
+			let problem = match &document {
 				None => Some(format!("{path}: missing")),
 				Some(document) => match &meta {
 					None => Some(match document.problems.first() {
@@ -34,7 +34,7 @@ impl FrontmatterCheckParams {
 						let missing = self
 							.keys
 							.iter()
-							.filter(|key| !Self::has_value(meta, key))
+							.filter(|key| !Self::has_value(document, meta, key))
 							.map(SmolStr::as_str)
 							.collect::<Vec<_>>();
 						(!missing.is_empty())
@@ -59,9 +59,10 @@ impl FrontmatterCheckParams {
 
 	/// Whether the frontmatter gives `key` a value: an option set, a list
 	/// with an item, text that is not empty. A Word file names its `authors`
-	/// in its `byline`, having no paths to give.
-	fn has_value(meta: &DocMeta, key: &str) -> bool {
-		if key == "authors" && meta.byline.is_some() {
+	/// in its `byline`, having no paths to give, where a markdown one gives
+	/// the paths.
+	fn has_value(document: &DocumentFile, meta: &DocMeta, key: &str) -> bool {
+		if key == "authors" && document.is_word() && meta.byline.is_some() {
 			return true;
 		}
 		let Some(field) = Struct::field(meta, key) else {
@@ -92,4 +93,45 @@ pub async fn FrontmatterCheck(
 		FrontmatterCheckParams::decide,
 	)
 	.await
+}
+
+#[cfg(test)]
+mod test {
+	use super::*;
+
+	fn authors_of(file: &str, bytes: MediaBytes) -> CheckVerdict {
+		let mut documents =
+			DocumentSet::from_sources(fwd_path!("docs"), vec![(
+				FwdPath::new(file).unwrap(),
+				bytes,
+			)])
+			.unwrap();
+		FrontmatterCheckParams {
+			keys: vec!["authors".into()],
+			documents: vec!["brand".into()],
+		}
+		.decide(&mut documents)
+	}
+
+	/// A Word file has no paths to give, so its byline names its authors. A
+	/// markdown file's byline is no path to an actor.
+	#[beet::test]
+	fn a_byline_names_the_authors_of_a_word_file_alone() {
+		authors_of(
+			"brand.docx",
+			WordFixture::new("<w:p><w:r><w:t>Stalls.</w:t></w:r></w:p>")
+				.with_properties("<dc:creator>Ada Lovelace</dc:creator>")
+				.bytes(),
+		)
+		.pass
+		.xpect_true();
+		let markdown = authors_of(
+			"brand.md",
+			MediaBytes::new_markdown(
+				"---\nbyline: Ada Lovelace\n---\n\n# Brand\n",
+			),
+		);
+		markdown.pass.xpect_false();
+		markdown.detail.xpect_contains("docs/brand: authors");
+	}
 }

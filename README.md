@@ -66,6 +66,7 @@ A suite and a workspace are stores, addressed by uri and never assumed to be on 
 <workspace>/
   workspace.json        Workspace
   docs/                 the documents under evaluation, markdown or Word
+  actors/<author>.md    whoever wrote a document, as its `authors` names them
   results/grades/<id>   Grade rows, keyed on the eval
   results/approvals/<suite>/<rubric>  AnswerApproval rows, keyed on the rubric
   results/summary.json  Results, the last run
