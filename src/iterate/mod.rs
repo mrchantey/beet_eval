@@ -17,12 +17,12 @@
 //!
 //! ```bsx
 //! <Thread {(Sequence, MountThreadStore{path:"grader", new:true})}>
-//!     <CreateActor id=1 name="System" kind="System"><RoleSeed role="grader"/></CreateActor>
-//!     <CreateActor id=2 name="Loop" kind="User"/>
+//!     <Participant role="System"><RoleSeed role="grader"/></Participant>
+//!     <Participant role="User" {DocMeta{title:"Loop"}}/>
 //!     <RepeatWhileFunctionCallOutput>
-//!         <CreateActor id=3 name="Grader" kind="Agent" {ModelStreamer{provider:OpenAi}}>
+//!         <Actor kind="Agent" {(DocMeta{title:"Grader"}, ModelStreamer{provider:OpenAi})}>
 //!             <Router><StoreToolset read_only=true/><EvalToolset/></Router>
-//!         </CreateActor>
+//!         </Actor>
 //!     </RepeatWhileFunctionCallOutput>
 //! </Thread>
 //! ```

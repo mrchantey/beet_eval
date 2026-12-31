@@ -80,6 +80,7 @@ impl Plugin for EvalPlugin {
 			.register_type::<EvalPut>()
 			.register_type::<EvalDrop>()
 			.register_type::<NextUnit>()
+			.register_type::<RoleSeed>()
 			.register_type::<HoldClaim>()
 			.register_type::<AssignmentWritten>()
 			.register_type::<AssignmentGiven>()
@@ -89,7 +90,6 @@ impl Plugin for EvalPlugin {
 			CheckRoutes,
 			EvalRoutes,
 			EvalToolset,
-			RoleSeed,
 		)>();
 	}
 }

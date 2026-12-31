@@ -3,23 +3,23 @@ The clerk's thread for one document, built per request by `write/:document`:
 the whole workspace to write, then the owner's answer.
 -->
 <Thread {(Sequence, MountThreadStore{path:"clerk/{document}"})}>
-	<CreateActor id=1 name="System" kind="System"><RoleSeed role="clerk"/></CreateActor>
-	<CreateActor id=2 name="Loop" kind="User"/>
+	<Participant role="System"><RoleSeed role="clerk"/></Participant>
+	<Participant role="User" {DocMeta{title:"Loop"}}/>
 	<RepeatWhileFunctionCallOutput>
-		<CreateActor id=3 name="Clerk" kind="Agent" {MockPostStreamer{script:[
+		<Actor kind="Agent" {(DocMeta{title:"Clerk"}, MockPostStreamer{script:[
 			Call{tool:"eval/results", arguments:{}},
 			Call{tool:"edit-text", arguments:{path:"docs/product.md", edits:[{
 				old_text:"TODO(decision: monthly or per weekend?)",
 				new_text:"We charge per weekend, so a trader pays only for the weekends they trade.",
 			}]}},
 			Text("1. next said write product: the pricing decision was open.\n2. Wrote the pricing of docs/product.md.\n3. No todos wait on the owner."),
-		]}}>
+		]})}>
 			<Router>
 				<StoreToolset/>
 				<EvalToolset/>
 				<RouteTool path="eval/put" params="suite=acme&table=claims"/>
 			</Router>
-		</CreateActor>
+		</Actor>
 	</RepeatWhileFunctionCallOutput>
-	<CreateActor id=4 name="Owner" kind="User" {MockPostStreamer{custom_response:"Per weekend, as written."}}/>
+	<Actor kind="Person" {(DocMeta{title:"Owner"}, MockPostStreamer{custom_response:"Per weekend, as written."})}/>
 </Thread>
