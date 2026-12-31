@@ -271,7 +271,7 @@ mod test {
 	const BRAND: &str = "---
 created: 2026-10-02
 updated: 2026-10-04
-authors: [Ada Lovelace]
+authors: [actors/ada-lovelace.md]
 ---
 
 # Acme Stalls
@@ -317,7 +317,8 @@ TODO(decision: playful or plain?) and TODO(claim: traders read it)
 		set.query(|query| {
 			let meta = query.meta(root).unwrap().clone();
 			meta.created.unwrap().to_string().xpect_eq("2026-10-02");
-			meta.authors.xpect_eq(vec![SmolStr::new("Ada Lovelace")]);
+			meta.authors
+				.xpect_eq(vec![fwd_path!("actors/ada-lovelace.md").into()]);
 			query.title(root).unwrap().xpect_eq("Acme Stalls");
 			query
 				.tagline(root)

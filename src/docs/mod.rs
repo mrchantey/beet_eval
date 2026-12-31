@@ -21,7 +21,7 @@
 //! ---
 //! created: 2026-10-02
 //! updated: 2026-10-02
-//! authors: [Ada Lovelace]
+//! authors: [actors/ada-lovelace.md]
 //! ---
 //!
 //! # Product

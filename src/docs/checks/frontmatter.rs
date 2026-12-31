@@ -58,8 +58,12 @@ impl FrontmatterCheckParams {
 	}
 
 	/// Whether the frontmatter gives `key` a value: an option set, a list
-	/// with an item, text that is not empty.
+	/// with an item, text that is not empty. A Word file names its `authors`
+	/// in its `byline`, having no paths to give.
 	fn has_value(meta: &DocMeta, key: &str) -> bool {
+		if key == "authors" && meta.byline.is_some() {
+			return true;
+		}
 		let Some(field) = Struct::field(meta, key) else {
 			return false;
 		};

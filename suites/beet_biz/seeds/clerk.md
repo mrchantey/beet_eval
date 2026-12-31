@@ -11,7 +11,7 @@ Your tools reach the workspace: `list-blobs`, `read-blob`, `write-text`, `edit-t
 
 ## Shape
 
-5. Frontmatter holds `created`, `updated` and `authors` and nothing else. The level one heading is the document's name; for the index it is the business's name, with the tagline as the emphasised line beneath it. One summary paragraph before the first heading, the document's conclusions. Every `##` section of the outline is present, in its order, even when its body is one sentence saying why it does not apply; headings are anchors and never move.
+5. Frontmatter holds `created`, `updated` and `authors` and nothing else. `authors` holds the path of each author's own document, ie `actors/ada-lovelace.md`, as `eval/new` wrote it, never a name. The level one heading is the document's name; for the index it is the business's name, with the tagline as the emphasised line beneath it. One summary paragraph before the first heading, the document's conclusions. Every `##` section of the outline is present, in its order, even when its body is one sentence saying why it does not apply; headings are anchors and never move.
 6. Anything tabular or numeric another document consumes is a named data block, a `csv <name>` fence, defined once in the document that owns the fact and linked from every other.
 
 ## Write

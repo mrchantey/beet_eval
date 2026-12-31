@@ -6,8 +6,9 @@ use beet::prelude::*;
 /// outline, one file per document with its frontmatter, title and every
 /// section, an empty data block under each section that owns one, a tagline
 /// line where a check asks for one, and a todo in every body, so `check/todos`
-/// fails until the clerk has been through. Refuses a directory that is not
-/// empty.
+/// fails until the clerk has been through. Every document credits `author` by
+/// the path of their own, `actors/<author>.md`, written where there is none.
+/// Refuses a directory that is not empty.
 #[action]
 #[derive(Default, Component, Reflect)]
 #[reflect(Component, Default)]
@@ -15,7 +16,7 @@ pub async fn EvalNew(
 	/// The subject's name, the index's title.
 	#[param(path)]
 	name: SmolStr,
-	/// Who writes the documents, their frontmatter's author.
+	/// The name of whoever writes the documents, ie `Ada Lovelace`.
 	#[param(path)]
 	author: SmolStr,
 	cx: ActionContext<Request>,
@@ -45,6 +46,26 @@ pub async fn EvalNew(
 		.collect::<Vec<_>>();
 	let today = Date::today();
 	let mut written = String::new();
+	// who the documents credit, a document of the workspace's own
+	let actor = FwdPath::new(format!("actors/{}.md", Address::slug(&author)))?;
+	if !workspace.store.exists(&actor).await? {
+		let described = (
+			DocMeta {
+				title: Some(author.to_string()),
+				..default()
+			},
+			Actor::PERSON,
+		);
+		workspace
+			.store
+			.insert(
+				&actor,
+				markdown_of(&cx.caller, described, Some(MediaType::Toml))
+					.await?,
+			)
+			.await?;
+		written.push_str(&format!("{actor}\n"));
+	}
 	for spec in &outline.documents {
 		let title = match spec.name.as_str() {
 			"index" => name.to_string(),
@@ -88,7 +109,7 @@ pub async fn EvalNew(
 		let meta = DocMeta {
 			created: Some(today.into()),
 			updated: Some(today.into()),
-			authors: vec![author.clone()],
+			authors: vec![actor.clone().into()],
 			..default()
 		};
 		let scaffold = (meta, rsx! {
@@ -198,16 +219,21 @@ mod test {
 				.unwrap();
 		}
 		fixture
-			.ok("eval/new Acme\\ Stalls Ada\\ Lovelace")
+			.ok("eval/new Acme\\ Stalls Grace\\ Hopper")
 			.await
-			.xpect_eq("docs/index.md\ndocs/product.md\ndocs/brand.md\n");
+			.xpect_eq(
+				"actors/grace-hopper.md\ndocs/index.md\ndocs/product.md\ndocs/brand.md\n",
+			);
 		let today = Date::today();
 		fixture.read("docs/index.md").await.xpect_eq(format!(
-			"+++\ncreated = \"{today}\"\nupdated = \"{today}\"\nauthors = [\"Ada Lovelace\"]\n+++\n\n# Acme Stalls\n\n\
+			"+++\ncreated = \"{today}\"\nupdated = \"{today}\"\nauthors = [\"actors/grace-hopper.md\"]\n+++\n\n# Acme Stalls\n\n\
 			 *TODO: the tagline*\n\n\
 			 TODO: the summary paragraph of index, its conclusions in a few sentences.\n\n\
 			 ## Mission\n\nTODO: Mission.\n\n## Documents\n\nTODO: Documents.\n"
 		));
+		fixture.read("actors/grace-hopper.md").await.xpect_eq(
+			"+++\ntitle = \"Grace Hopper\"\n\n[Actor]\nkind = \"Person\"\n+++\n",
+		);
 		fixture
 			.read("docs/product.md")
 			.await

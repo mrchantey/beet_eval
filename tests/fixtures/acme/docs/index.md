@@ -1,7 +1,7 @@
 ---
 created: 2026-10-02
 updated: 2026-10-04
-authors: [Ada Lovelace]
+authors: [actors/ada-lovelace.md]
 ---
 
 # Acme Stalls
