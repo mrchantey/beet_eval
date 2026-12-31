@@ -7,8 +7,8 @@ decisions, each run a session of its Loop actor. `done`, or a sitting only a
 person can hold, ends the run as a pass.
 -->
 <Thread {(Sequence, MountThreadStore{path:"loop"})}>
-	<CreateActor id=1 name="Loop" kind="Agent" {Fallback}>
+	<Actor kind="Agent" {(DocMeta{title:"Loop"}, Fallback)}>
 		<RepeatTimes total_times=3><NextUnit/></RepeatTimes>
 		<EndWith/>
-	</CreateActor>
+	</Actor>
 </Thread>

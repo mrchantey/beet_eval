@@ -18,29 +18,29 @@ use beet::prelude::*;
 ///
 /// Errors when the suite has no seed for the role, and on a param the
 /// request lacks.
-#[template]
-pub fn RoleSeed(
+#[action]
+#[derive(Debug, Clone, Component, Reflect)]
+#[reflect(Component)]
+#[require(Post)]
+pub async fn RoleSeed(
+	cx: ActionContext<ThreadEntry>,
 	/// The role, ie `clerk`, `grader`, `builder` or `coach`.
-	#[prop(required)]
+	#[field]
 	role: SmolStr,
-) -> impl Bundle {
-	SeedSource::new(
-		format!("<RoleSeed role=\"{role}\">"),
-		Action::new_async(
-			async move |cx: ActionContext<ThreadEntry>| -> Result<String> {
-				let workspace = LoadedWorkspace::of(&cx.caller).await?;
-				let suite = workspace.document_suite()?;
-				let path = FwdPath::new(format!("seeds/{role}.md"))?;
-				let bytes = suite.store.get(&path).await.map_err(|err| {
-					bevyhow!(
-						"the document suite {} has no seed for the {role}: {err}",
-						suite.manifest.name
-					)
-				})?;
-				cx.input.fill(&String::from_utf8(bytes.to_vec())?)
-			},
-		),
-	)
+) -> Result<PostText> {
+	let workspace = LoadedWorkspace::of(&cx.caller).await?;
+	let suite = workspace.document_suite()?;
+	let path = FwdPath::new(format!("seeds/{role}.md"))?;
+	let bytes = suite.store.get(&path).await.map_err(|err| {
+		bevyhow!(
+			"the document suite {} has no seed for the {role}: {err}",
+			suite.manifest.name
+		)
+	})?;
+	cx.input
+		.fill(&String::from_utf8(bytes.to_vec())?)?
+		.xmap(PostText::new)
+		.xok()
 }
 
 #[cfg(test)]
@@ -319,8 +319,7 @@ mod test {
 			.1
 			.iter()
 			.filter(|post| {
-				post.author() == &looper
-					&& post.log::<SessionOpened>().is_some()
+				post.author() == &looper && post.is::<SessionOpened>()
 			})
 			.count()
 			.xpect_eq(2);

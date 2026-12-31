@@ -15,10 +15,10 @@ use beet::prelude::*;
 /// <Route path="grade/:document" {ThreadRoute{source:Document("templates/GraderThread.bsx"), message:"grade {document}"}}/>
 /// <!-- templates/LoopThread.bsx -->
 /// <Thread {(Sequence, MountThreadStore{path:"loop"})}>
-///     <CreateActor id=1 name="Loop" kind="Agent" {Fallback}>
+///     <Actor kind="Agent" {(DocMeta{title:"Loop"}, Fallback)}>
 ///         <RepeatTimes total_times=3><NextUnit/></RepeatTimes>
 ///         <EndWith/>
-///     </CreateActor>
+///     </Actor>
 /// </Thread>
 /// ```
 ///

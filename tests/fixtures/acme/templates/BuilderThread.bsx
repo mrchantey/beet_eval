@@ -5,10 +5,10 @@ and, once a person approves them, its parts edited. Its script plays both
 sittings: the first's build is refused, the answers awaiting review.
 -->
 <Thread {(Sequence, MountThreadStore{path:"builder/{rubric}"})}>
-	<CreateActor id=1 name="System" kind="System"><RoleSeed role="builder"/></CreateActor>
-	<CreateActor id=2 name="Loop" kind="User"/>
+	<Participant role="System"><RoleSeed role="builder"/></Participant>
+	<Participant role="User" {DocMeta{title:"Loop"}}/>
 	<RepeatWhileFunctionCallOutput>
-		<CreateActor id=6 name="Builder" kind="Agent" {MockPostStreamer{script:[
+		<Actor kind="Agent" {(DocMeta{title:"Builder"}, MockPostStreamer{script:[
 			Call{tool:"eval/project", arguments:{rubric:"acme_course/01-business-plan"}},
 			Call{tool:"write-text", arguments:{
 				path:"acme_course/01-business-plan.answers.md",
@@ -25,11 +25,11 @@ sittings: the first's build is refused, the answers awaiting review.
 			}},
 			Call{tool:"eval/build", arguments:{rubric:"acme_course/01-business-plan"}},
 			Text("1. The name cell holds Acme Stalls."),
-		]}}>
+		]})}>
 			<Router>
 				<Entity {FolderPath("dist")}><StoreToolset/></Entity>
 				<EvalToolset/>
 			</Router>
-		</CreateActor>
+		</Actor>
 	</RepeatWhileFunctionCallOutput>
 </Thread>

@@ -195,7 +195,7 @@ impl Fixture {
 	pub async fn threads(
 		store: &BlobStore,
 		dir: &str,
-	) -> Vec<(Thread, Vec<Post>)> {
+	) -> Vec<(Thread, Vec<LoadedPost>)> {
 		let records = Self::thread_store(store, dir);
 		let mut threads = records.threads().await.unwrap_or_default();
 		threads.sort_by_key(|thread| (thread.created(), thread.id()));

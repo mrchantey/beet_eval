@@ -8,12 +8,12 @@ use beet::prelude::*;
 /// person approves a form's answers, never a role.
 ///
 /// ```bsx
-/// <CreateActor name="Grader" kind="Agent" {ModelStreamer{provider:OpenAi}}>
+/// <Actor kind="Agent" {(DocMeta{title:"Grader"}, ModelStreamer{provider:OpenAi})}>
 ///     <Router>
 ///         <EvalToolset/>
 ///         <StoreToolset read_only=true/>
 ///     </Router>
-/// </CreateActor>
+/// </Actor>
 /// ```
 ///
 /// The tools are routes of the agent's own url space, the `<Router>` beneath

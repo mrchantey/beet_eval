@@ -15,16 +15,16 @@ with `{(ModelStreamer{provider:OpenAi}, RealtimeStreamer{voice:"marin", respond:
 for the coach and no script.
 -->
 <Thread {Sequence}>
-	<CreateActor id=1 name="System" kind="System">
+	<Participant role="System">
 		<RoleSeed role="coach"/>
 		<RoutePost path="eval/rows?suite=acme_biz&table=actions"/>
 		<RoutePost path="eval/rows?suite=acme&table=claims"/>
 		<RoutePost path="eval/rows?suite=acme&table=claims&key={claim}"/>
-	</CreateActor>
+	</Participant>
 	<HoldClaim/>
 	<Race>
 		<Parallel>
-			<CreateActor id=7 name="Coach" kind="Agent" {(MockPostStreamer, RealtimeStreamer{respond:Provider}, MockRealtime{script:[
+			<Actor kind="Agent" {(DocMeta{title:"Coach"}, MockPostStreamer, RealtimeStreamer{respond:Provider}, MockRealtime{script:[
 				Said("I'm ready, let's talk about pricing."),
 				Call{tool:"eval/rows", arguments:{suite:"acme", table:"claims"}, say:""},
 				Call{tool:"eval/put", arguments:{row:{
@@ -48,8 +48,8 @@ for the coach and no script.
 					<RouteTool path="eval/put" params="suite=acme&table=claims"/>
 					<Entity {FolderPath("suites/acme/assets")}><StoreToolset/></Entity>
 				</Router>
-			</CreateActor>
-			<CreateActor id=8 name="Owner" kind="User" {UserInput}/>
+			</Actor>
+			<Actor kind="Person" {(DocMeta{title:"Owner"}, UserInput)}/>
 		</Parallel>
 		<AssignmentGiven/>
 	</Race>

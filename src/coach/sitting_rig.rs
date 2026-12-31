@@ -6,6 +6,7 @@
 //! Responses APIs, so the suite is ignored by default and run with
 //! `just test-rig`; recordings, transcripts and measurements land in
 //! `../beet/.agents/tmp/rig/voice/`.
+use crate::prelude::Claim;
 use crate::prelude::*;
 use beet::prelude::*;
 
@@ -28,6 +29,32 @@ async fn sitting_rig() {
 	turn_based(&mut entry).await;
 	continued_typed(&mut entry).await;
 	a_call(&mut entry).await;
+}
+
+/// Each template [`live_workspace`] writes loads whole, with no device up and
+/// no provider called.
+#[beet::test]
+async fn the_live_templates_load() {
+	let store = live_workspace().await;
+	for template in ["templates/CoachSitting.bsx", "templates/CoachCall.bsx"] {
+		let source = store.get(&FwdPath::new(template).unwrap()).await.unwrap();
+		let mut app = App::new();
+		app.add_plugins((BeetPlugins, EvalPlugin));
+		BsxParser::spawn_checked(
+			app.world_mut(),
+			core::str::from_utf8(&source).unwrap(),
+		)
+		.unwrap();
+		app.world_mut()
+			.query_once::<(&Actor, &DocMeta)>()
+			.into_iter()
+			.map(|(actor, meta)| (actor.kind, meta.title.clone().unwrap()))
+			.collect::<Vec<_>>()
+			.xpect_eq(vec![
+				(ActorKind::Agent, "Coach".to_string()),
+				(ActorKind::Person, "Owner".to_string()),
+			]);
+	}
 }
 
 /// A turn based sitting by voice, the url's `voice` turning it on: the
@@ -76,16 +103,10 @@ async fn turn_based(entry: &mut FixtureEntry) {
 	posts[0]
 		.1
 		.iter()
-		.map(|post| post.kind().clone())
-		.filter(|kind| {
-			matches!(kind, PostKind::VoiceOpened | PostKind::VoiceClosed)
-		})
+		.filter(|post| post.is::<VoiceOpened>() || post.is::<VoiceClosed>())
+		.map(|post| post.is::<VoiceOpened>())
 		.collect::<Vec<_>>()
-		.xpect_eq(vec![
-			PostKind::VoiceOpened,
-			PostKind::VoiceClosed,
-			PostKind::VoiceOpened,
-		]);
+		.xpect_eq(vec![true, false, true]);
 	// the person's spoken lines are posts by the owner, and the coach spoke
 	report.only_the_person_said(&[
 		"Nobody has paid yet. I only have a guess.".into(),
@@ -207,19 +228,19 @@ async fn live_workspace() -> BlobStore {
 			String::from_utf8(store.get(&path).await.unwrap().to_vec())
 				.unwrap();
 		// the scripted coach's spread, both its scripts, to its tag's end
-		let start = source.find("{(MockPostStreamer").unwrap();
+		let start = source.find(r#"{(DocMeta{title:"Coach"}, "#).unwrap();
 		let end = start + source[start..].find("})}>").unwrap() + 4;
 		source.replace_range(
 			start..end,
 			&format!(
-				r#"{{(ModelStreamer{{provider:OpenAi}}, RealtimeStreamer{{voice:"marin", microphone:"{}", speaker:"{}"{respond}}})}}>"#,
+				r#"{{(DocMeta{{title:"Coach"}}, ModelStreamer{{provider:OpenAi}}, RealtimeStreamer{{voice:"marin", microphone:"{}", speaker:"{}"{respond}}})}}>"#,
 				AudioRig::MIC,
 				AudioRig::SPEAKER,
 			),
 		);
 		let source = source.replace(
-			r#"{MockPostStreamer{custom_response:"Two traders paid $120 each for last weekend."}}"#,
-			"{UserInput}",
+			r#"MockPostStreamer{custom_response:"Two traders paid $120 each for last weekend."}"#,
+			"UserInput",
 		);
 		for scripted in ["MockPostStreamer{", "MockRealtime{"] {
 			source.contains(scripted).xpect_false();

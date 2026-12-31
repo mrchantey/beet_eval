@@ -17,9 +17,9 @@ use beet::prelude::*;
 ///             <HoldClaim/>
 ///             <Repeat>
 ///                 <Sequence>
-///                     <RepeatWhileFunctionCallOutput><CreateActor name="Coach" kind="Agent" ../></RepeatWhileFunctionCallOutput>
+///                     <RepeatWhileFunctionCallOutput><Actor kind="Agent" ../></RepeatWhileFunctionCallOutput>
 ///                     <AssignmentWritten/>
-///                     <CreateActor name="Owner" kind="User" {UserInput}/>
+///                     <Actor kind="Person" {(DocMeta{title:"Owner"}, UserInput)}/>
 ///                 </Sequence>
 ///             </Repeat>
 ///         </Sequence>
@@ -103,8 +103,8 @@ pub async fn AssignmentWritten(cx: ActionContext) -> Result<Outcome> {
 ///     <HoldClaim/>
 ///     <Race>
 ///         <Parallel>
-///             <CreateActor name="Coach" kind="Agent" {(ModelStreamer{provider:OpenAi}, RealtimeStreamer{respond:Provider})}/>
-///             <CreateActor name="Owner" kind="User" {UserInput}/>
+///             <Actor kind="Agent" {(DocMeta{title:"Coach"}, ModelStreamer{provider:OpenAi}, RealtimeStreamer{respond:Provider})}/>
+///             <Actor kind="Person" {(DocMeta{title:"Owner"}, UserInput)}/>
 ///         </Parallel>
 ///         <AssignmentGiven/>
 ///     </Race>
@@ -160,13 +160,13 @@ pub(crate) fn hear_replies(
 			records
 				.last_word()
 				.filter(|post| {
-					*post.kind() == PostKind::Text
+					post.is::<PostText>()
 						&& post.status() == PostStatus::Completed
 						&& records.actor(post.author()).is_ok_and(|actor| {
 							actor.kind() == ThreadActorKind::Agent
 						})
 				})
-				.map(Post::id)
+				.map(LoadedPost::id)
 		});
 		let quiet = !matches!(
 			voice.activity(window),
@@ -258,7 +258,7 @@ mod test {
 	}
 
 	/// How many times the coach joined the thread of `posts`.
-	fn coach_joins(posts: &[Post]) -> usize {
+	fn coach_joins(posts: &[LoadedPost]) -> usize {
 		posts
 			.iter()
 			.filter(|post| {
@@ -320,7 +320,7 @@ mod test {
 		let opened = Fixture::threads(store, "coach/per-weekend").await[0]
 			.1
 			.iter()
-			.any(|post| post.kind() == &PostKind::VoiceOpened);
+			.any(|post| post.is::<VoiceOpened>());
 		let models = Fixture::models(store, "coach/per-weekend", "coach").await;
 		opened
 			&& !models.is_empty()

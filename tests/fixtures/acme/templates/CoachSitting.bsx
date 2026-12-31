@@ -16,19 +16,19 @@ coach and `{UserInput}` for the owner. `CoachCall.bsx` is the same sitting as
 a call.
 -->
 <Thread {Sequence}>
-	<CreateActor id=1 name="System" kind="System">
+	<Participant role="System">
 		<RoleSeed role="coach"/>
 		<RoutePost path="eval/rows?suite=acme_biz&table=actions"/>
 		<RoutePost path="eval/rows?suite=acme&table=claims"/>
 		<RoutePost path="eval/rows?suite=acme&table=claims&key={claim}"/>
-	</CreateActor>
+	</Participant>
 	<Fallback>
 		<Sequence>
 			<HoldClaim/>
 			<Repeat>
 				<Sequence>
 					<RepeatWhileFunctionCallOutput>
-						<CreateActor id=7 name="Coach" kind="Agent" {(MockPostStreamer{script:[
+						<Actor kind="Agent" {(DocMeta{title:"Coach"}, MockPostStreamer{script:[
 							Call{tool:"eval/rows", arguments:{suite:"acme", table:"claims"}},
 							Call{tool:"eval/put", arguments:{row:{
 								id:"traders-return", claim:"Traders who try a stall come back the next weekend.",
@@ -66,10 +66,10 @@ a call.
 								<RouteTool path="eval/put" params="suite=acme&table=claims"/>
 								<Entity {FolderPath("suites/acme/assets")}><StoreToolset/></Entity>
 							</Router>
-						</CreateActor>
+						</Actor>
 					</RepeatWhileFunctionCallOutput>
 					<AssignmentWritten/>
-					<CreateActor id=8 name="Owner" kind="User" {MockPostStreamer{custom_response:"Two traders paid $120 each for last weekend."}}/>
+					<Actor kind="Person" {(DocMeta{title:"Owner"}, MockPostStreamer{custom_response:"Two traders paid $120 each for last weekend."})}/>
 				</Sequence>
 			</Repeat>
 		</Sequence>
