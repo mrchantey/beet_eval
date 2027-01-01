@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#another-port",
+  "id": "builder.another-port",
+  "levels": {
+    "Custom": {
+      "l0": "a flag or a field that is not there.",
+      "l1": "that it can be changed, without how.",
+      "l2": "either `--port=8080` on the command line or `port` on the `HttpServer`.",
+      "l3": "and the other ways, `BEET_PORT` in the environment among them, or how to stop what holds the port."
+    }
+  },
+  "note": "Tried. A port in use is refused with the address and the advice to choose another.",
+  "sources": [
+    "beet:run"
+  ],
+  "statement": "A builder learns to serve on another port."
+}

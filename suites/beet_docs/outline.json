@@ -1,0 +1,146 @@
+{
+  "blocks": [],
+  "documents": [
+    {
+      "name": "builder",
+      "sections": [
+        {
+          "heading": "Install without Rust",
+          "holds": "How do I install Beet on my Linux laptop? I don't have Rust."
+        },
+        {
+          "heading": "First page",
+          "holds": "What's the least I have to write to see a page of my own in a browser, and what do I run?"
+        },
+        {
+          "heading": "See an edit",
+          "holds": "How do I make the page open in my browser follow a file as I save it?"
+        },
+        {
+          "heading": "Markdown site",
+          "holds": "I have a folder of Markdown files. How do I turn it into a site with a header and a sidebar?"
+        },
+        {
+          "heading": "Put online",
+          "holds": "How do I put my site online for everybody?"
+        },
+        {
+          "heading": "Another port",
+          "holds": "Something else on my computer is using the port. How do I serve on another one?"
+        },
+        {
+          "heading": "Open on a phone",
+          "holds": "How do I open my site on my phone, on the same wifi?"
+        },
+        {
+          "heading": "Mistyped tag",
+          "holds": "Nothing shows where my tag should be, and the page has no error. How do I find what I typed wrong?"
+        },
+        {
+          "heading": "Remember entries",
+          "holds": "I want a page that remembers what people type into it. Do I need a database, or Rust?"
+        },
+        {
+          "heading": "Where data is",
+          "holds": "Where is what my app saved kept, and what should I keep out of git?"
+        },
+        {
+          "heading": "Add a field",
+          "holds": "My shared list already has entries. Can I add a field to it without losing them?"
+        },
+        {
+          "heading": "Project board",
+          "holds": "Can I keep my project's tasks as files in its repository and see them on a board?"
+        },
+        {
+          "heading": "Agent asks",
+          "holds": "An agent is working through my tasks. How does it ask me a question, and how do I answer?"
+        },
+        {
+          "heading": "Over SSH",
+          "holds": "Can somebody use my app from a terminal over ssh, with nothing of Beet installed?"
+        },
+        {
+          "heading": "Use a package",
+          "holds": "How do I use a card that somebody else published in my own site?"
+        },
+        {
+          "heading": "Take an update",
+          "holds": "How do I take a newer version of a package I use, and can it break my site unasked?"
+        },
+        {
+          "heading": "Publish a package",
+          "holds": "How do I publish my package so that others can use it?"
+        },
+        {
+          "heading": "Keep a key",
+          "holds": "My site needs an API key. Where do I put it so that it isn't readable in git?"
+        },
+        {
+          "heading": "Page script",
+          "holds": "Beet refused a <script> I pasted into my page. Why, and how do I run it?"
+        },
+        {
+          "heading": "Which fields",
+          "holds": "How do I find out what fields a tag takes?"
+        }
+      ],
+      "summary": "Somebody making a site or an app of their own, at ease in a terminal and new to Beet."
+    },
+    {
+      "name": "coordinator",
+      "sections": [
+        {
+          "heading": "Who sees it",
+          "holds": "Who can see what's on a shared list, and where is that decided?"
+        },
+        {
+          "heading": "Let three in",
+          "holds": "How do I let three people into our list, and nobody else?"
+        },
+        {
+          "heading": "Somebody leaves",
+          "holds": "Somebody left. How do I take away what they could see, and how soon is it gone?"
+        },
+        {
+          "heading": "Deleted by mistake",
+          "holds": "I removed the wrong thing from our list. How do I get it back?"
+        },
+        {
+          "heading": "Without a terminal",
+          "holds": "Can I set up a list for my team from a web page, without a terminal?"
+        },
+        {
+          "heading": "Which account",
+          "holds": "What account do people need to sign in to a site made with Beet?"
+        },
+        {
+          "heading": "Adds up",
+          "holds": "Can a table on a page add up its columns, like a spreadsheet?"
+        }
+      ],
+      "summary": "Somebody running a list for a few people, who would rather not see a terminal."
+    },
+    {
+      "name": "careful",
+      "sections": [
+        {
+          "heading": "Read only helper",
+          "holds": "Can I give an assistant access to my records that lets it read and never change them?"
+        },
+        {
+          "heading": "Leave the host",
+          "holds": "If the company hosting my account shuts down, do I lose my account and what I made?"
+        }
+      ],
+      "summary": "Somebody deciding whether to trust Beet, and what they would lose."
+    }
+  ],
+  "history": [
+    {
+      "change": "The first questions, each asked before the page answering it was read.",
+      "date": "2027-01-01"
+    }
+  ],
+  "source": "docs:outline"
+}

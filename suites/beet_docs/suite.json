@@ -1,0 +1,12 @@
+{
+  "builds_on": [],
+  "kind": "Document",
+  "name": "beet_docs",
+  "outline": "outline.json",
+  "sources": {
+    "beet:code": "Read from Beet's code and the docs of the types it names.",
+    "beet:readme": "Read from a README in Beet's repository.",
+    "beet:run": "Tried on the `beet` program built from Beet's main.",
+    "docs:outline": "This suite's own `outline.json`."
+  }
+}

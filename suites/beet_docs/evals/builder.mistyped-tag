@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#mistyped-tag",
+  "id": "builder.mistyped-tag",
+  "levels": {
+    "Custom": {
+      "l0": "told that Beet does not say, or sent to read the code.",
+      "l1": "that an unknown tag does nothing, without where it is named.",
+      "l2": "the terminal names the file, the line and a likely spelling, when the site starts or the page is asked for.",
+      "l3": "and `beet check` lists every one at once, once the entry has it as a route."
+    }
+  },
+  "note": "Tried: `main.bsx:3:2: this runtime has no `Rout`, so it does nothing here, did you mean `Route`?`.",
+  "sources": [
+    "beet:run"
+  ],
+  "statement": "A builder whose tag shows nothing learns where the mistake is named."
+}

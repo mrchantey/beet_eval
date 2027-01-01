@@ -1,0 +1,17 @@
+{
+  "anchor": "coordinator#without-a-terminal",
+  "id": "coordinator.without-a-terminal",
+  "levels": {
+    "Custom": {
+      "l0": "told that it can, when it cannot.",
+      "l1": "nothing says so either way.",
+      "l2": "not yet, somebody with a terminal starts it.",
+      "l3": "and that afterwards the page is enough, inviting people included."
+    }
+  },
+  "note": "A true answer may be no: what is graded is whether the documentation says so.",
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "A coordinator learns whether a list can be set up from a page alone."
+}

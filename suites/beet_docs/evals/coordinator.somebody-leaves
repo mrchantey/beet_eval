@@ -1,0 +1,17 @@
+{
+  "anchor": "coordinator#somebody-leaves",
+  "id": "coordinator.somebody-leaves",
+  "levels": {
+    "Custom": {
+      "l0": "told that it cannot be done, or that it is gone at once from everywhere, what they copied included.",
+      "l1": "how, without how soon.",
+      "l2": "they are taken out where they were let in, and it is gone within minutes.",
+      "l3": "and that it is five minutes at most for a group, or that what they already copied stays theirs."
+    }
+  },
+  "note": "A group is asked for its people again at least every five minutes, and a list the package keeps is read each time.",
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "A coordinator learns to take away what somebody could see, and how soon it is gone."
+}

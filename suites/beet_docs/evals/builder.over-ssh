@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#over-ssh",
+  "id": "builder.over-ssh",
+  "levels": {
+    "Custom": {
+      "l0": "told that the visitor must install Beet, or that it cannot be done.",
+      "l1": "that it can, without the server to declare.",
+      "l2": "yes, by an `SshTuiServer` in the entry, and the visitor runs `ssh` with its port and host.",
+      "l3": "and who may come in, anybody at all unless the keys are listed."
+    }
+  },
+  "note": null,
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "A builder learns that their app opens over ssh, with nothing installed by the visitor."
+}

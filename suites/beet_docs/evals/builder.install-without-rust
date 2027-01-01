@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#install-without-rust",
+  "id": "builder.install-without-rust",
+  "levels": {
+    "Custom": {
+      "l0": "sent to install Rust first, or to a command that is not there.",
+      "l1": "nothing on installing without Rust, or a download with no command to fetch it.",
+      "l2": "the one line that downloads and unpacks the `beet` program for 64-bit Intel and AMD Linux, with no Rust.",
+      "l3": "and that any other machine, a Mac or an ARM one, builds it with Rust and `cargo install`."
+    }
+  },
+  "note": "The download is `beet.org/runtime/beet-full` with the machine named in the address, so it answers only where the site is deployed.",
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "Somebody with no Rust learns how to install Beet on their Linux laptop."
+}

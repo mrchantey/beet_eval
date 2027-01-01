@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#take-an-update",
+  "id": "builder.take-an-update",
+  "levels": {
+    "Custom": {
+      "l0": "told that a new version arrives by itself, or to edit the file of pins by hand.",
+      "l1": "one half, how to take it or that it waits to be asked.",
+      "l2": "the version is pinned in `derived/dependencies.json` until `beet compile --update` is run.",
+      "l3": "and how far an update goes, `@0.1` never taking 0.2."
+    }
+  },
+  "note": "A launch reads the pins, and `compile` is a route of the entry.",
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "A builder learns to take a newer version, and that none comes unasked."
+}

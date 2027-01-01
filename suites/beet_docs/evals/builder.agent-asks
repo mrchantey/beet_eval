@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#agent-asks",
+  "id": "builder.agent-asks",
+  "levels": {
+    "Custom": {
+      "l0": "told to watch a chat, or to change a state that no file holds.",
+      "l1": "that an agent can ask, without how it is answered.",
+      "l2": "the agent writes an issue assigned to the person, which its own task waits on, and they answer in the file and mark it completed.",
+      "l3": "and that the task is ready again as soon as the answer is there, with nothing more to do."
+    }
+  },
+  "note": null,
+  "sources": [
+    "beet:readme"
+  ],
+  "statement": "Somebody with an agent at work learns how it asks them and how they answer."
+}

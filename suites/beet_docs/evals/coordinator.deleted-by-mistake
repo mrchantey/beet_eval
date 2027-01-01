@@ -1,0 +1,17 @@
+{
+  "anchor": "coordinator#deleted-by-mistake",
+  "id": "coordinator.deleted-by-mistake",
+  "levels": {
+    "Custom": {
+      "l0": "told that the daily backups Beet makes bring one entry back by itself.",
+      "l1": "nothing, or that a list can be undone without where.",
+      "l2": "the page offers to undo it just after, and once that is gone there is no way back.",
+      "l3": "and what to do about it beforehand, who may delete or a copy of their own."
+    }
+  },
+  "note": null,
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "Somebody who removed the wrong thing learns whether it comes back."
+}

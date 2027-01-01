@@ -1,0 +1,18 @@
+{
+  "anchor": "builder#page-script",
+  "id": "builder.page-script",
+  "levels": {
+    "Custom": {
+      "l0": "told to turn the protection off, or that no script can run.",
+      "l1": "why it was refused, without what to do about it.",
+      "l2": "no page runs a script written in it, so it goes in a file of the site named by `src`, or is written as a Beet script in `bx:run` or `bx:event`.",
+      "l3": "and what a script from another site takes, its site allowed in the entry."
+    }
+  },
+  "note": "Tried: the refusal names the file and line and gives the other way.",
+  "sources": [
+    "beet:run",
+    "beet:code"
+  ],
+  "statement": "A builder whose pasted script was refused learns why, and how to run it."
+}

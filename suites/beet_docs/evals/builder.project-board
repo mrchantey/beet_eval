@@ -1,0 +1,18 @@
+{
+  "anchor": "builder#project-board",
+  "id": "builder.project-board",
+  "levels": {
+    "Custom": {
+      "l0": "sent to another tool, or to a syntax Beet does not read.",
+      "l1": "the files or the board, and not both.",
+      "l2": "a Markdown file for each task with an `[Issue]` table in its frontmatter, and `<IssueBoard/>` on a page.",
+      "l3": "and that the column of a task is worked out, from who has it and what it waits on, and never written in."
+    }
+  },
+  "note": null,
+  "sources": [
+    "beet:code",
+    "beet:readme"
+  ],
+  "statement": "A builder learns to keep tasks as files in the repository and see them on a board."
+}

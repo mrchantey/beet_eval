@@ -1,0 +1,17 @@
+{
+  "anchor": "coordinator#adds-up",
+  "id": "coordinator.adds-up",
+  "levels": {
+    "Custom": {
+      "l0": "told that it cannot, or given a formula that is not read.",
+      "l1": "that it can, without the formula.",
+      "l2": "a cell holding `=sum(Price)` adds up the column of that name.",
+      "l3": "and what else a formula may be, another function or the cells of a row."
+    }
+  },
+  "note": "Tried: 2.50 and 4 under `Price` give 6.5.",
+  "sources": [
+    "beet:run"
+  ],
+  "statement": "A coordinator learns that a table on a page adds up."
+}

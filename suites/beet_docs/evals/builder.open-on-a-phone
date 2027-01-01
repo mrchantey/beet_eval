@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#open-on-a-phone",
+  "id": "builder.open-on-a-phone",
+  "levels": {
+    "Custom": {
+      "l0": "told that `localhost` or the default address works from the phone.",
+      "l1": "that the site answers to its own machine alone, without how to change it.",
+      "l2": "run it with `--host=0.0.0.0` and open the address the machine has on the network, which the start line prints.",
+      "l3": "and that everybody on that network can then open it too."
+    }
+  },
+  "note": "Tried: the start line reads `open to every device on this network at http://192..`.",
+  "sources": [
+    "beet:run"
+  ],
+  "statement": "A builder learns to open their site from a phone on the same wifi."
+}

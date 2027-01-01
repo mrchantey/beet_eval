@@ -1,0 +1,17 @@
+{
+  "anchor": "coordinator#which-account",
+  "id": "coordinator.which-account",
+  "levels": {
+    "Custom": {
+      "l0": "told to make one at Beet, or to use an email and a password.",
+      "l1": "the name of the protocol alone.",
+      "l2": "an account of the Atmosphere, ie the one they have at Bluesky, and no other is needed.",
+      "l3": "and where somebody without one gets it, or that a site can host accounts of its own."
+    }
+  },
+  "note": null,
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "A coordinator learns what account people need to sign in."
+}

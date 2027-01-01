@@ -1,0 +1,18 @@
+{
+  "anchor": "builder#keep-a-key",
+  "id": "builder.keep-a-key",
+  "levels": {
+    "Custom": {
+      "l0": "told to write it in the entry or to commit it in the open.",
+      "l1": "that it belongs somewhere else, without where or how.",
+      "l2": "`beet secrets/set NAME` seals it in `secrets.toml`, which is safe to commit, with a key of their own made once.",
+      "l3": "and that the entry has to hold the `secrets` and `vault` routes for it, or how somebody else is let in to read it."
+    }
+  },
+  "note": "Tried as far as `--help`. The identity is `~/.config/beet/age/keys.txt`, made by `beet vault/keygen`.",
+  "sources": [
+    "beet:run",
+    "beet:code"
+  ],
+  "statement": "A builder learns to keep a key that git holds but nobody can read."
+}

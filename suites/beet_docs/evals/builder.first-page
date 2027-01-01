@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#first-page",
+  "id": "builder.first-page",
+  "levels": {
+    "Custom": {
+      "l0": "a file that serves nothing when it is run, or a command that is not there.",
+      "l1": "a file or a command and not the other, or a server with no page on it.",
+      "l2": "a `main.bsx` holding a server that starts on load, a router and a route at `/`, and `beet` run in its folder.",
+      "l3": "and the address it then answers at, `http://127.0.0.1:8337` unless told otherwise."
+    }
+  },
+  "note": "Tried: `<CallOnReady {HttpServer}>`, `<Router>` and `<Route path=\"/\" {FixedPage}>`. An `HttpServer` without `CallOnReady` never listens, and warns after five seconds.",
+  "sources": [
+    "beet:run"
+  ],
+  "statement": "A newcomer learns the least file that shows a page of their own, and what to run."
+}

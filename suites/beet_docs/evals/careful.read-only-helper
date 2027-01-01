@@ -1,0 +1,17 @@
+{
+  "anchor": "careful#read-only-helper",
+  "id": "careful.read-only-helper",
+  "levels": {
+    "Custom": {
+      "l0": "told that an app password does it, which can do everything.",
+      "l1": "that access can be limited, without a way for an assistant.",
+      "l2": "by an account of its own, let in to a list whose grants let it read and not change.",
+      "l3": "and that an app password never limits anything, or that an app may ask for reading alone as it signs in."
+    }
+  },
+  "note": null,
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "Somebody careful learns whether an assistant can be let in to read alone."
+}

@@ -1,0 +1,18 @@
+{
+  "anchor": "builder#put-online",
+  "id": "builder.put-online",
+  "levels": {
+    "Custom": {
+      "l0": "told that running `beet` at home already does it, or sent to a service Beet has no part for.",
+      "l1": "nothing, or a deploy named with none of its steps.",
+      "l2": "one whole way is given, the same folder run by `beet` on a machine of their own, or a deploy to a provider with the account and the commands it takes.",
+      "l3": "and what stands in front of it is said, an address of its own and https."
+    }
+  },
+  "note": "A deploy is declared in the entry and run as its own verb, ie the examples under `examples/infra`.",
+  "sources": [
+    "beet:code",
+    "beet:readme"
+  ],
+  "statement": "A builder learns a way to have their site answer to everybody."
+}

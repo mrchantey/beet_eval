@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#remember-entries",
+  "id": "builder.remember-entries",
+  "levels": {
+    "Custom": {
+      "l0": "told that it takes a database server, or Rust.",
+      "l1": "that it can be done, without how.",
+      "l2": "neither is needed, and a store and a collection or a saved field are declared in the entry, with an example to copy.",
+      "l3": "and what happens to the entries on a restart, or which place keeps them, is said."
+    }
+  },
+  "note": null,
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "Somebody learns what a page that remembers what is typed into it takes."
+}

@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#where-data-is",
+  "id": "builder.where-data-is",
+  "levels": {
+    "Custom": {
+      "l0": "a place where it is not, or told to commit it all.",
+      "l1": "one half, where it is or what to ignore.",
+      "l2": "the file or folder its store names beside `main.bsx`, and that it and `.beet/` stay out of git.",
+      "l3": "and that neither `secrets.toml` nor `derived/dependencies.json` is ignored, both being committed."
+    }
+  },
+  "note": null,
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "A builder learns where their saved data is, and what to keep out of git."
+}

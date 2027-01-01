@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#use-a-package",
+  "id": "builder.use-a-package",
+  "levels": {
+    "Custom": {
+      "l0": "told to copy the files, or to an address that is not one.",
+      "l1": "the line for the dependency, without how a page then uses it.",
+      "l2": "a `<Dependency package=\"@account/name@0.1\"/>` in the `<Package>`, and the card then named under the name of its package.",
+      "l3": "and that only what the package exports can be used."
+    }
+  },
+  "note": "The entry of `packages/workspace` uses it so, `document:\"workspace/Workspace.bsx\"`.",
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "A builder learns to use what somebody else published in their own site."
+}

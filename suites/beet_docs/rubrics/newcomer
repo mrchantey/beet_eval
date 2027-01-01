@@ -1,0 +1,165 @@
+{
+  "id": "newcomer",
+  "intro": "The bar the documentation is held to: every question a newcomer asks is answered truly and well enough to act on. A citation met is a right answer, one graded 1 was not found, and one graded 0 is wrong, the worst of the three.",
+  "reader": "somebody who has only the documentation",
+  "sections": [
+    {
+      "agrees_with": [],
+      "beyond_minimum": null,
+      "citations": [
+        {
+          "eval": "builder.install-without-rust",
+          "level": 2
+        },
+        {
+          "eval": "builder.first-page",
+          "level": 2
+        },
+        {
+          "eval": "builder.see-an-edit",
+          "level": 2
+        },
+        {
+          "eval": "builder.markdown-site",
+          "level": 2
+        },
+        {
+          "eval": "builder.put-online",
+          "level": 2
+        },
+        {
+          "eval": "builder.another-port",
+          "level": 2
+        },
+        {
+          "eval": "builder.open-on-a-phone",
+          "level": 2
+        },
+        {
+          "eval": "builder.mistyped-tag",
+          "level": 2
+        },
+        {
+          "eval": "builder.remember-entries",
+          "level": 2
+        },
+        {
+          "eval": "builder.where-data-is",
+          "level": 2
+        },
+        {
+          "eval": "builder.add-a-field",
+          "level": 2
+        },
+        {
+          "eval": "builder.project-board",
+          "level": 2
+        },
+        {
+          "eval": "builder.agent-asks",
+          "level": 2
+        },
+        {
+          "eval": "builder.over-ssh",
+          "level": 2
+        },
+        {
+          "eval": "builder.use-a-package",
+          "level": 2
+        },
+        {
+          "eval": "builder.take-an-update",
+          "level": 2
+        },
+        {
+          "eval": "builder.publish-a-package",
+          "level": 2
+        },
+        {
+          "eval": "builder.keep-a-key",
+          "level": 2
+        },
+        {
+          "eval": "builder.page-script",
+          "level": 2
+        },
+        {
+          "eval": "builder.which-fields",
+          "level": 2
+        }
+      ],
+      "example": null,
+      "label": "builder",
+      "prose": "Somebody making a site or an app of their own, at ease in a terminal and new to Beet.",
+      "sections": [],
+      "sent_back_when": [],
+      "structural": [],
+      "title": "Builder"
+    },
+    {
+      "agrees_with": [],
+      "beyond_minimum": null,
+      "citations": [
+        {
+          "eval": "coordinator.who-sees-it",
+          "level": 2
+        },
+        {
+          "eval": "coordinator.let-three-in",
+          "level": 2
+        },
+        {
+          "eval": "coordinator.somebody-leaves",
+          "level": 2
+        },
+        {
+          "eval": "coordinator.deleted-by-mistake",
+          "level": 2
+        },
+        {
+          "eval": "coordinator.without-a-terminal",
+          "level": 2
+        },
+        {
+          "eval": "coordinator.which-account",
+          "level": 2
+        },
+        {
+          "eval": "coordinator.adds-up",
+          "level": 2
+        }
+      ],
+      "example": null,
+      "label": "coordinator",
+      "prose": "Somebody running a list for a few people, who would rather not see a terminal.",
+      "sections": [],
+      "sent_back_when": [],
+      "structural": [],
+      "title": "Coordinator"
+    },
+    {
+      "agrees_with": [],
+      "beyond_minimum": null,
+      "citations": [
+        {
+          "eval": "careful.read-only-helper",
+          "level": 2
+        },
+        {
+          "eval": "careful.leave-the-host",
+          "level": 2
+        }
+      ],
+      "example": null,
+      "label": "careful",
+      "prose": "Somebody deciding whether to trust Beet, and what they would lose.",
+      "sections": [],
+      "sent_back_when": [],
+      "structural": [],
+      "title": "Careful"
+    }
+  ],
+  "sources": [
+    "docs:outline"
+  ]
+}

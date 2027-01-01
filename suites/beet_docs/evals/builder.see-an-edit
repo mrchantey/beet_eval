@@ -1,0 +1,18 @@
+{
+  "anchor": "builder#see-an-edit",
+  "id": "builder.see-an-edit",
+  "levels": {
+    "Custom": {
+      "l0": "told that it cannot, or to restart the server for each edit.",
+      "l1": "nothing, or `--watch` with no word of what the open page needs.",
+      "l2": "run `beet --watch`, and have the page join the server, by `<ClientIoRoute/>` in the router and `<ClientIoScript/>` in the page or a layout that holds it.",
+      "l3": "and that without those two the new page is served but the open one has to be reloaded by hand."
+    }
+  },
+  "note": "Tried: with `--watch` alone an edit is in the next request, and the page carries no script that reloads it.",
+  "sources": [
+    "beet:run",
+    "beet:code"
+  ],
+  "statement": "A builder learns how an open page follows the file as it is saved."
+}

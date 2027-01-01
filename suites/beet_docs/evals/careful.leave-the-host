@@ -1,0 +1,17 @@
+{
+  "anchor": "careful#leave-the-host",
+  "id": "careful.leave-the-host",
+  "levels": {
+    "Custom": {
+      "l0": "told that it is safe with nothing done beforehand.",
+      "l1": "that an account can move, without what it takes when the host is gone.",
+      "l2": "it can be kept if they made a key of their own and a copy beforehand, and is then restored at another host.",
+      "l3": "and the commands for it, or that the name others follow them by stays the same."
+    }
+  },
+  "note": "`<AccountVerbs/>`: `account/key`, `account/copy`, `account/restore`, and `account/move` while the host still answers.",
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "Somebody careful learns what becomes of their account when its host is gone."
+}

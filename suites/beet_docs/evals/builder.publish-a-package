@@ -1,0 +1,18 @@
+{
+  "anchor": "builder#publish-a-package",
+  "id": "builder.publish-a-package",
+  "levels": {
+    "Custom": {
+      "l0": "sent to a registry Beet has nothing to do with.",
+      "l1": "the command, without the account it publishes to.",
+      "l2": "an `<AtprotoAccount/>` in the entry, signed in with `beet atproto/login`, and then `beet publish`.",
+      "l3": "and that these commands are routes the entry has to hold, or that `--dry-run` shows the version and what would be written."
+    }
+  },
+  "note": "Tried as far as `--help`. In an entry that does not mount `publish`, the word is an unknown page.",
+  "sources": [
+    "beet:run",
+    "beet:code"
+  ],
+  "statement": "A builder learns to publish their package."
+}

@@ -1,0 +1,17 @@
+{
+  "anchor": "coordinator#who-sees-it",
+  "id": "coordinator.who-sees-it",
+  "levels": {
+    "Custom": {
+      "l0": "told that it is private, or open, whatever the list says.",
+      "l1": "that it can be limited, without where.",
+      "l2": "the list says it itself, `read` for who sees and `create`, `set` and `delete` for who changes, beside its name in the entry.",
+      "l3": "and that what it does not grant nobody has."
+    }
+  },
+  "note": null,
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "A coordinator learns who can see a shared list, and where that is decided."
+}

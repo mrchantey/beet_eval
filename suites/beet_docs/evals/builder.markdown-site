@@ -1,0 +1,18 @@
+{
+  "anchor": "builder#markdown-site",
+  "id": "builder.markdown-site",
+  "levels": {
+    "Custom": {
+      "l0": "told to convert the files, or to write a route for each.",
+      "l1": "the files are served, with no header or sidebar.",
+      "l2": "`<RoutesFolder src=\"..\"/>` makes each file a page, and a layout on the router draws the header and the sidebar around every one.",
+      "l3": "and how a page sets its own title, order or place in the sidebar, in its frontmatter."
+    }
+  },
+  "note": "Tried for the pages, `<RoutesFolder/>` with a `routes/index.md`.",
+  "sources": [
+    "beet:run",
+    "beet:code"
+  ],
+  "statement": "Somebody with a folder of Markdown files learns to serve it as a site with a header and a sidebar."
+}

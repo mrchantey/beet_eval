@@ -1,0 +1,17 @@
+{
+  "anchor": "coordinator#let-three-in",
+  "id": "coordinator.let-three-in",
+  "levels": {
+    "Custom": {
+      "l0": "told to open it to everybody signed in, which lets in anybody with an account.",
+      "l1": "that there are members, without how somebody becomes one.",
+      "l2": "the list is granted to `members`, and each of the three is invited by their handle, on the page or by a command.",
+      "l3": "and that somebody has to make the group or the list of people first, which takes a terminal."
+    }
+  },
+  "note": null,
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "A coordinator learns to let three people in and nobody else."
+}

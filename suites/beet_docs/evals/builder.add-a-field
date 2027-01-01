@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#add-a-field",
+  "id": "builder.add-a-field",
+  "levels": {
+    "Custom": {
+      "l0": "told that the entries are lost or must be moved by hand.",
+      "l1": "that fields can be added, with no word of the entries already there.",
+      "l2": "yes, by declaring it in the collection, and an older entry reads the default of the new field.",
+      "l3": "and which changes are not safe, a field renamed or of another kind, or what one marked `required` does to an older entry."
+    }
+  },
+  "note": null,
+  "sources": [
+    "beet:code"
+  ],
+  "statement": "Somebody with entries already saved learns that a field can be added without losing them."
+}

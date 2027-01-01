@@ -1,0 +1,17 @@
+{
+  "anchor": "builder#which-fields",
+  "id": "builder.which-fields",
+  "levels": {
+    "Custom": {
+      "l0": "a command or a page that is not there.",
+      "l1": "that tags have fields, without where they are listed.",
+      "l2": "`beet schema <Tag>` prints each field with its kind and default, or a reference page lists them.",
+      "l3": "and that the entry has to hold `schema` as a route, or that the answer can be had as JSON."
+    }
+  },
+  "note": "Tried: `beet schema StringField`, in an entry that mounts it.",
+  "sources": [
+    "beet:run"
+  ],
+  "statement": "A builder learns how to find out which fields a tag takes."
+}

@@ -1,8 +1,8 @@
 .agents/*
 !.agents/skills
 target
-# the local tofu state backend a deploy entry defaults to
-.beet/infra
+# what a launch compiles and keeps beside its entry, the local tofu state among it
+.beet/
 .env
 dump.*
 out.txt
