@@ -4,7 +4,7 @@ the build directory alone to write, where the form's answers are written
 and, once a person approves them, its parts edited. Its script plays both
 sittings: the first's build is refused, the answers awaiting review.
 -->
-<Thread {(Sequence, MountThreadStore{path:"builder/{rubric}"})}>
+<Thread {(Sequence, MountThreadStore{path:"threads/builder/{rubric}"})}>
 	<Participant role="System"><RoleSeed role="builder"/></Participant>
 	<Participant role="User" {DocMeta{title:"Loop"}}/>
 	<RepeatWhileFunctionCallOutput>

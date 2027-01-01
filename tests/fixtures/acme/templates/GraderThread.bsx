@@ -2,7 +2,7 @@
 The grader's thread for one document, built per request by `grade/:document`:
 the workspace to read, grades through `grade` alone.
 -->
-<Thread {(Sequence, MountThreadStore{path:"grader", new:true})}>
+<Thread {(Sequence, MountThreadStore{path:"threads/grader", new:true})}>
 	<Participant role="System"><RoleSeed role="grader"/></Participant>
 	<Participant role="User" {DocMeta{title:"Loop"}}/>
 	<RepeatWhileFunctionCallOutput>

@@ -2,7 +2,7 @@
 The clerk's thread for one document, built per request by `write/:document`:
 the whole workspace to write, then the owner's answer.
 -->
-<Thread {(Sequence, MountThreadStore{path:"clerk/{document}"})}>
+<Thread {(Sequence, MountThreadStore{path:"threads/clerk/{document}"})}>
 	<Participant role="System"><RoleSeed role="clerk"/></Participant>
 	<Participant role="User" {DocMeta{title:"Loop"}}/>
 	<RepeatWhileFunctionCallOutput>

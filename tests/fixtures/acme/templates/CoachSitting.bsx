@@ -2,7 +2,7 @@
 The coach's sitting on one claim, the behavior `coach.bsx`'s `coach/:claim`
 route holds: built when the owner first opens the claim's url, run while
 anyone sits there. Its one `<Thread>` mounts no store, since the route names
-the thread, `coach/{claim}`, and its entry carries only that `claim`.
+the thread, `threads/coach/{claim}`, and its entry carries only that `claim`.
 
 Its seed is the coach's procedure, the actions table, the register and the
 claim held, and it asks a question a turn until the coach writes the claim's

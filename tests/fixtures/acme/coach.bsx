@@ -9,8 +9,8 @@ a held thread entered by its url, the coach scripted under the mock provider:
 
 `coach/:claim` is a page each surface builds its own of (`{PrefabPage}`),
 `templates/SittingPage.bsx`, whose `<Thread {PageWindow}>` is a window onto
-the claim's thread, mounted `coach/{claim}` and stored under the workspace
-suite's `assets/threads`, so each claim's sittings continue one thread about
+the claim's thread, mounted `threads/coach/{claim}` and stored under the
+workspace suite's `assets/threads`, so each claim's sittings continue one thread about
 it. The route holds the sitting's behavior, `templates/CoachSitting.bsx`
 (`{HoldThread}`): it starts when the first person opens the url, two people
 on one claim sit in one sitting each with their own composer, and it stops a
@@ -25,13 +25,16 @@ and the coach yielding as it chooses, on the same thread. A call's coach
 holds its turn spoken or not at all, so it opens with the `voice` param.
 -->
 <CallOnReady {(TuiServer, SweepDescendants)}>
-<Router {(Layout(Template("PageShell")), RequestLogger, HelpHandler, JsonTableStore{path:"suites/acme/assets/threads"})}>
+<Router {(Layout(Template("PageShell")), RequestLogger, HelpHandler)}>
+	<!-- the sittings, files the workspace is backed up with -->
+	<JsonTableStore bx:ref="threads" {FolderPath("suites/acme/assets/threads")}/>
+	<DocFolder path="threads" store=$entity:threads partition="Child" backup="0s"/>
 	<Route path="eval"><EvalRoutes/></Route>
 	<Route path="check"><CheckRoutes/></Route>
-	<Route path="coach/:claim" {(PrefabPage, MountThreadStore{path:"coach/{claim}"}, HoldThread{source:Document("templates/CoachSitting.bsx")})}>
+	<Route path="coach/:claim" {(PrefabPage, MountThreadStore{path:"threads/coach/{claim}"}, HoldThread{source:Document("templates/CoachSitting.bsx")})}>
 		<template><Instance document="templates/SittingPage.bsx"/></template>
 	</Route>
-	<Route path="coach/:claim/call" {(PrefabPage, MountThreadStore{path:"coach/{claim}"}, HoldThread{source:Document("templates/CoachCall.bsx")})}>
+	<Route path="coach/:claim/call" {(PrefabPage, MountThreadStore{path:"threads/coach/{claim}"}, HoldThread{source:Document("templates/CoachCall.bsx")})}>
 		<template><Instance document="templates/SittingPage.bsx"/></template>
 	</Route>
 </Router>

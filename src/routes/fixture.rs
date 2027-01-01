@@ -208,14 +208,21 @@ impl Fixture {
 	}
 
 	/// The threads listed under `dir` of the workspace suite's threads in
-	/// `store`.
+	/// `store`, kept as its entries' `<DocFolder path="threads"/>` keeps them.
 	pub fn thread_store(store: &BlobStore, dir: &str) -> ThreadStore {
+		let folder = fwd_path!("threads");
+		let store =
+			store.with_subfolder(fwd_path!("suites/acme/assets/threads"));
+		let kept = TableDocStore::new(
+			JsonTableStore::over(store.clone()).unwrap(),
+			DocBlobs::beside(&store),
+		)
+		.with_partition(DocPartition::Child)
+		.with_indexes(Thread::indexes().into_iter().chain(Post::indexes()));
 		ThreadStore::new(
-			JsonTableStore::over(
-				store.with_subfolder(fwd_path!("suites/acme/assets/threads")),
-			)
-			.unwrap(),
-			FwdPath::new(dir).unwrap(),
+			&DocStore::new(TableDocStore::temp())
+				.with_folder(folder.clone(), DocStore::new(kept)),
+			folder.join(&FwdPath::new(dir).unwrap()),
 		)
 		.unwrap()
 	}

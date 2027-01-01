@@ -4,7 +4,9 @@
 //! for the unit it is asked, whose agent carries the toolset of its role.
 //!
 //! ```bsx
-//! <Router {JsonTableStore{path:"suites/acme/assets/threads"}}>
+//! <Router>
+//!     <JsonTableStore bx:ref="threads" {FolderPath("suites/acme/assets/threads")}/>
+//!     <DocFolder path="threads" store=$entity:threads partition="Child" backup="0s"/>
 //!     <Route path="iterate" {ThreadRoute{source:Document("templates/LoopThread.bsx")}}/>
 //!     <Route path="write/:document" {ThreadRoute{source:Document("templates/ClerkThread.bsx"), message:"write {document}"}}/>
 //!     <Route path="grade/:document" {ThreadRoute{source:Document("templates/GraderThread.bsx"), message:"grade {document}"}}/>
@@ -16,7 +18,7 @@
 //! entering a stored thread:
 //!
 //! ```bsx
-//! <Thread {(Sequence, MountThreadStore{path:"grader", new:true})}>
+//! <Thread {(Sequence, MountThreadStore{path:"threads/grader", new:true})}>
 //!     <Participant role="System"><RoleSeed role="grader"/></Participant>
 //!     <Participant role="User" {DocMeta{title:"Loop"}}/>
 //!     <RepeatWhileFunctionCallOutput>
@@ -31,9 +33,9 @@
 //!
 //! - **The run is a thread**: the `iterate` route's `LoopThread` holds one
 //!   Loop actor whose behavior is a `RepeatTimes` over [`NextUnit`], and
-//!   mounts one fixed path, `loop`, so every run continues the one loop thread,
-//!   the workspace's journal of decisions, each run a session of its Loop
-//!   actor.
+//!   mounts one fixed path, `threads/loop`, so every run continues the one loop
+//!   thread, the workspace's journal of decisions, each run a session of its
+//!   Loop actor.
 //! - **One unit per turn**: each time round [`NextUnit`] appends its
 //!   decision to the loop thread, `<verb> <target>: <why>`, and requests one
 //!   unit, and the next time round `eval/next` is asked again of what that
@@ -60,7 +62,7 @@
 //!   posts the unit it asks, its route's `message` filled from the path
 //!   param, once its actors have joined. The clerk continues its thread
 //!   about one document and the builder about one rubric, each by the target
-//!   its mount path names (`clerk/{document}`), keeping the seed it started
+//!   its mount path names (`threads/clerk/{document}`), keeping the seed it started
 //!   with, so an edited seed reaches a new thread (`--new`). The grader's
 //!   mount is `new:true`, so it judges fresh every time, unanchored by its
 //!   earlier grades.

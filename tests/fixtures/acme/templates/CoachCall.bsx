@@ -1,7 +1,7 @@
 <!--
 The coach's sitting on one claim as a call, the behavior `coach.bsx`'s
 `coach/:claim/call` route holds: `CoachSitting.bsx`'s actors on the same
-thread, `coach/{claim}`, in the full duplex shape, both speaking at once.
+thread, `threads/coach/{claim}`, in the full duplex shape, both speaking at once.
 
 The coach responds by `respond: Provider`, so its turn holds the call and
 the provider's voice detection creates and cancels its replies, which wait

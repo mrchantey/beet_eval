@@ -13,7 +13,7 @@ use beet::prelude::*;
 #[derive(Debug, Clone, PartialEq, Reflect, Serialize, Deserialize)]
 pub struct Claim {
 	/// A slug unique in the register, ie `buyers-pay-monthly`, one path
-	/// segment, so the mount `coach/{claim}` names its sittings' thread.
+	/// segment, so the mount `threads/coach/{claim}` names its sittings' thread.
 	pub id: SmolStr,
 	/// The claim, one sentence that could turn out false.
 	pub claim: String,
